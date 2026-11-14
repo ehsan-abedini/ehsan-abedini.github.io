@@ -1,42 +1,87 @@
 <!doctype html>
-<html lang="en">
+<html
+  lang="en"
+  dir="ltr"
+  class="light"
+  style="color-scheme: light"
+>
   <head>
-    <meta charset="utf-8" />
+    <meta charset="UTF-8" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
+    <meta
+      name="color-scheme"
+      content="light"
+    />
+
+    <!-- Theme color (modern: dual for light/dark UI chrome) -->
     <meta
       name="theme-color"
       content="#f6f8fc"
+      media="(prefers-color-scheme: light)"
     />
+    <meta
+      name="theme-color"
+      content="#020617"
+      media="(prefers-color-scheme: dark)"
+    />
+
     <meta
       name="author"
       content="Ehsan Abedini"
     />
     <meta
       name="robots"
-      content="index, follow, max-image-preview:large"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
     />
+
+    <!-- Primary SEO -->
     <title>
       دکتر احسان عابدینی | Dr. Ehsan Abedini | Health Management &amp; Policy
       Research
     </title>
     <meta
       name="description"
-      content="دکتر احسان عابدینی، پژوهشگر مدیریت و سیاست‌گذاری سلامت، حکمرانی داده‌های سلامت و روش‌های کمی. Academic profile of Dr. Ehsan Abedini, health management & policy researcher."
+      content="Academic profile of Dr. Ehsan Abedini — Health Management & Policy researcher focusing on health data governance and quantitative methods."
     />
     <meta
       name="keywords"
-      content="احسان عابدینی, دکتر احسان عابدینی, مدیریت سلامت, مدلسازی معادلات ساختاری, دانشگاه علوم پزشکی مازندران, Ehsan Abedini"
+      content="Ehsan Abedini, Dr. Ehsan Abedini, Health Management, Health Policy, Health Data Governance, Structural Equation Modeling, Mazandaran University of Medical Sciences"
     />
     <link
       rel="canonical"
       href="https://ehsan-abedini.github.io/"
     />
+
+    <!-- Favicons (grounded by your public/ paths) -->
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="/assets/favicon.png"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="/assets/favicon.png"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href="/assets/favicon.png"
+    />
+    <link
+      rel="apple-touch-icon"
+      href="/assets/favicon.png"
+    />
+
+    <!-- Open Graph (best compatibility: website) -->
     <meta
       property="og:type"
-      content="profile"
+      content="website"
     />
     <meta
       property="og:site_name"
@@ -51,16 +96,16 @@
       content="fa_IR"
     />
     <meta
+      property="og:url"
+      content="https://ehsan-abedini.github.io/"
+    />
+    <meta
       property="og:title"
-      content="دکتر احسان عابدینی | Dr. Ehsan Abedini | Health Management &amp; Policy Research"
+      content="Dr. Ehsan Abedini | Health Management &amp; Policy Research"
     />
     <meta
       property="og:description"
-      content="دکتر احسان عابدینی؛ پژوهشگر مدیریت سلامت و روش‌های کمی، دانشگاه علوم پزشکی مازندران. Research in health policy, data governance & quantitative methods."
-    />
-    <meta
-      property="og:url"
-      content="https://ehsan-abedini.github.io/"
+      content="Research in health policy, data governance & quantitative methods. Bilingual UI (English + Persian labels)."
     />
     <meta
       property="og:image"
@@ -71,17 +116,11 @@
       content="image/jpeg"
     />
     <meta
-      property="og:image:width"
-      content="844"
-    />
-    <meta
-      property="og:image:height"
-      content="844"
-    />
-    <meta
       property="og:image:alt"
       content="Portrait of Dr. Ehsan Abedini"
     />
+
+    <!-- Twitter -->
     <meta
       name="twitter:card"
       content="summary_large_image"
@@ -102,12 +141,8 @@
       name="twitter:image:alt"
       content="Portrait of Dr. Ehsan Abedini"
     />
-  <!-- Favicon & Apple Touch Icon (Circular PNG) -->
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon.png">
-  <link rel="apple-touch-icon" href="assets/favicon.png">
 
-    <!-- Google Fonts: DM Sans, Vazirmatn, JetBrains Mono -->
+    <!-- Google Fonts -->
     <link
       rel="preconnect"
       href="https://fonts.googleapis.com"
@@ -121,11 +156,66 @@
       href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..700&family=JetBrains+Mono:wght@500;700&family=Vazirmatn:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-      <!-- Modular Stylesheets -->
-  <link rel="stylesheet" href="css/main.css">
-  <link rel="stylesheet" href="css/toolkit.css">
 
-    <!-- Schema.org JSON-LD دست‌نخورده برای حفظ کامل سئو و متادیتاها -->
+    <!-- GoatCounter (kept + hardened) -->
+    <script>
+      (function () {
+        try {
+          var h = location.hostname;
+          var isLocal =
+            h === "localhost" ||
+            h === "127.0.0.1" ||
+            h === "0.0.0.0" ||
+            h.endsWith(".local");
+
+          var dnt =
+            navigator.doNotTrack === "1" ||
+            window.doNotTrack === "1" ||
+            navigator.msDoNotTrack === "1";
+
+          if (isLocal || dnt) return;
+
+          var s = document.createElement("script");
+          s.async = true;
+          s.src = "//gc.zgo.at/count.js";
+          s.setAttribute(
+            "data-goatcounter",
+            "https://ehsanabedini.goatcounter.com/count",
+          );
+          document.head.appendChild(s);
+        } catch (e) {
+          // fail closed: no analytics if anything goes wrong
+        }
+      })();
+    </script>
+
+    <!-- Minimal baseline to reduce FOUC before app CSS loads -->
+    <style>
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        background: #f6f8fc;
+        color: #0f172a;
+        font-family:
+          "DM Sans",
+          "Vazirmatn",
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          Arial,
+          sans-serif;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+    </style>
+
+    <!-- Schema.org JSON-LD (kept; language reflects English default + Persian availability) -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -134,7 +224,7 @@
             "@type": "WebSite",
             "@id": "https://ehsan-abedini.github.io/#website",
             "url": "https://ehsan-abedini.github.io/",
-            "name": "دکتر احسان عابدینی | Dr. Ehsan Abedini — Academic Homepage",
+            "name": "Dr. Ehsan Abedini — Academic Homepage",
             "inLanguage": ["en", "fa"],
             "publisher": { "@id": "https://ehsan-abedini.github.io/#person" }
           },
@@ -142,8 +232,8 @@
             "@type": "WebPage",
             "@id": "https://ehsan-abedini.github.io/#webpage",
             "url": "https://ehsan-abedini.github.io/",
-            "name": "دکتر احسان عابدینی | Dr. Ehsan Abedini - Health Policy & Data Governance",
-            "description": "دکتر احسان عابدینی، پژوهشگر مدیریت و سیاست‌گذاری سلامت، حکمرانی داده‌های سلامت و روش‌های کمی. Academic profile of Dr. Ehsan Abedini, health management & policy researcher.",
+            "name": "Dr. Ehsan Abedini | Health Management & Policy Research",
+            "description": "Academic profile of Dr. Ehsan Abedini — Health Management & Policy researcher focusing on health data governance and quantitative methods.",
             "inLanguage": ["en", "fa"],
             "isPartOf": { "@id": "https://ehsan-abedini.github.io/#website" },
             "mainEntity": { "@id": "https://ehsan-abedini.github.io/#person" }
@@ -166,15 +256,15 @@
           {
             "@type": "Person",
             "@id": "https://ehsan-abedini.github.io/#person",
-            "name": "احسان عابدینی",
+            "name": "Ehsan Abedini",
             "alternateName": [
-              "Ehsan Abedini",
+              "احسان عابدینی",
               "دکتر احسان عابدینی",
               "Dr. Ehsan Abedini"
             ],
             "honorificPrefix": "Dr.",
             "url": "https://ehsan-abedini.github.io/",
-            "image": "https://ehsan-abedini.github.io/drea.jpg",
+            "image": "https://ehsan-abedini.github.io/assets/drea.jpg",
             "jobTitle": "Researcher in Health Management and Policy",
             "affiliation": {
               "@id": "https://ehsan-abedini.github.io/#research-center"
@@ -215,742 +305,37 @@
       }
     </script>
   </head>
-  <body>
-    <a
-      class="skip-link"
-      href="#main"
-      >Skip to content</a
-    >
 
-    <div
-      class="progress"
-      aria-hidden="true"
-    >
-      <span id="progressBar"></span>
-    </div>
+  <body class="antialiased">
+    <div id="root"></div>
 
-    <!-- هدر شیشه‌ای و اصیل با حفظ دقیق فرمول هندسی تراز آواتار -->
-    <header class="site-header">
-      <div class="header-inner">
-        <img
-          class="avatar"
-          src="assets/drea.jpg"
-          width="80"
-          height="80"
-          alt="Portrait of Dr. Ehsan Abedini"
-          fetchpriority="high"
-        />
-        <div class="identity">
-          <div class="name-line">
-            <h1>Dr. Ehsan Abedini</h1>
-            <span
-              class="name-fa fa"
-              lang="fa"
-              >دکتر احسان عابدینی</span
-            >
-          </div>
-          <p class="role">
-            Researcher in Healthcare Management, Policy making &amp; Model development
-          </p>
-          <p class="affiliation">
-            Health Sciences Research Center · Mazandaran University of Medical
-            Sciences
-          </p>
-          <div class="badges">
-            <span class="badge">Academic Editor</span>
-            <span class="badge teal">Researcher</span>
-            <span class="badge data-miner">Data Miner</span>
-          </div>
-        </div>
-      </div>
-      <nav aria-label="Main navigation">
-        <a href="#about">About</a>
-        <a href="#research">Research</a>
-        <a href="#publications">Publications</a>
-        <a href="#academic-service">Editorial Work</a>
-        <a href="#profiles">Profiles</a>
-        <a href="#contact">Contact</a>
-      </nav>
-    </header>
-
-    <main id="main">
-      <div
-        class="hero"
-        id="about"
+    <noscript>
+      <main
+        style="
+          max-width: 60rem;
+          margin: 0 auto;
+          padding: 2rem;
+          line-height: 1.9;
+        "
       >
-        <section class="panel">
-          <span class="eyebrow">Academic profile</span>
-          <h2>
-            Research at the intersection of health systems, policy, and data
-          </h2>
-          <p class="lead">
-            I am a researcher in Health Management and Policy at the Health
-            Sciences Research Center, Mazandaran University of Medical Sciences.
-            My work focuses on strengthening health systems through
-            evidence-informed management, quantitative methods, and responsible
-            use of health data. To bridge methodological rigor and practice, I
-            develop computational platforms and quantitative decision-support
-            tools for health economics, real-world evidence, psychometrics, and
-            health equity.
-          </p>
-          <div
-            class="fa-card fa"
-            lang="fa"
-          >
-            <h3>درباره من</h3>
-            <p>
-              پژوهشگر مدیریت خدمات بهداشتی و درمانی در مرکز تحقیقات علوم بهداشتی
-              دانشگاه علوم پزشکی مازندران. تمرکز پژوهشی من بر حکمرانی داده‌های
-              سلامت، مدیریت و سیاست‌گذاری سلامت، روش‌های کمی و مدل‌سازی آماری،
-              سلامت دیجیتال و بهبود عملکرد نظام سلامت است. همچنین در راستای
-              ترجمان دانش و تصمیم‌گیری مبتنی بر شواهد، به طراحی ابزارهای
-              محاسباتی در حوزه‌های اقتصاد سلامت، تحلیل علّی، روان‌سنجی و ارزیابی
-              عدالت در سلامت می‌پردازم.
-            </p>
-          </div>
-          <div class="cta">
-            <a
-              class="button"
-              href="https://scholar.google.com/citations?user=ncZmq8oAAAAJ"
-              target="_blank"
-              rel="noopener noreferrer"
-              >View publications ↗</a
-            >
-            <a
-              class="button secondary"
-              href="https://orcid.org/0000-0003-3767-0780"
-              target="_blank"
-              rel="noopener noreferrer"
-              >ORCID profile ↗</a
-            >
-          </div>
-        </section>
-
-<aside class="panel research-lab-panel" aria-labelledby="lab-heading">
-  <!-- هدر جعبه‌ابزار پژوهشی -->
-  <div class="lab-header">
-    <span class="eyebrow">Interactive Research Micro-Lab</span>
-    <h2 id="lab-heading">Analytics & Simulation Toolkit</h2>
-  </div>
-
-  <!-- نوار تب‌های ماژولار (با قابلیت اسکرول افقی نرم در موبایل) -->
-  <div class="lab-tablist" role="tablist" aria-label="Research Tools">
-    <button class="lab-tab is-active" role="tab" id="tab-pabon" aria-selected="true" aria-controls="panel-pabon" tabindex="0">
-      <span class="tab-badge">01</span>
-      <span class="tab-label">Pabon Lasso</span>
-    </button>
-    <button class="lab-tab" role="tab" id="tab-power" aria-selected="false" aria-controls="panel-power" tabindex="-1">
-      <span class="tab-badge">02</span>
-      <span class="tab-label">SEM Power</span>
-    </button>
-    <button class="lab-tab" role="tab" id="tab-cea" aria-selected="false" aria-controls="panel-cea" tabindex="-1">
-      <span class="tab-badge">03</span>
-      <span class="tab-label">HEOR CEA</span>
-    </button>
-    <button class="lab-tab" role="tab" id="tab-smd" aria-selected="false" aria-controls="panel-smd" tabindex="-1">
-      <span class="tab-badge">04</span>
-      <span class="tab-label">Cohort SMD</span>
-    </button>
-    <button class="lab-tab" role="tab" id="tab-crave" aria-selected="false" aria-controls="panel-crave" tabindex="-1">
-      <span class="tab-badge">05</span>
-      <span class="tab-label">CR &amp; AVE</span>
-    </button>
-    <button class="lab-tab" role="tab" id="tab-meta" aria-selected="false" aria-controls="panel-meta" tabindex="-1">
-      <span class="tab-badge">06</span>
-      <span class="tab-label">Forest Plot</span>
-    </button>
-  </div>
-
-  <!-- کانتینر پنل‌های ۶ گانه (جایگاه استقرار ابزارها) -->
-  <div class="lab-panels-container">
-    
-    <!-- پنل ۱: ارزیابی کارایی پابان لاسو (آماده تعبیه موتور گرافیکی) -->
-    <div class="lab-panel is-active" role="tabpanel" id="panel-pabon" aria-labelledby="tab-pabon">
-      <div class="tool-placeholder">
-        <div class="tool-meta">
-          <span class="tool-tag">Hospital Operations</span>
-          <span class="tool-version">v1.0 (Live)</span>
-        </div>
-        <h3 class="tool-title">Pabon Lasso Quadrant Engine</h3>
-        <p class="tool-desc">Hospital performance evaluation via BOR, ALS, and BTR indices with live quadrant mapping.</p>
-        <div id="pabon-lasso-mount-point" class="tool-canvas-slot">
-          <!-- موتور گجت ۱ در گام بعد اینجا سوار می‌شود -->
-          <div class="tool-pane active" id="pane-pabon" role="tabpanel" aria-labelledby="tab-pabon">
-  <!-- سوییچ بین دو حالت تعاملی و ورود داده -->
-  <div class="tool-subnav" role="group" aria-label="Input Mode">
-    <button type="button" class="subnav-btn active" data-mode="slider">What-If Sandbox</button>
-    <button type="button" class="subnav-btn" data-mode="data">Multi-Unit Benchmark</button>
-  </div>
-
-  <!-- حالت اول: لغزنده‌های سناریوسازی تعاملی -->
-  <div id="pabon-slider-view" class="subview active">
-    <div class="pabon-controls">
-      <div class="ctrl-group">
-        <label for="pabon-beds">
-          <span>Active Beds</span>
-          <output id="out-beds">150</output>
-        </label>
-        <input type="range" id="pabon-beds" min="20" max="600" step="10" value="150" />
-      </div>
-
-      <div class="ctrl-group">
-        <label for="pabon-alos">
-          <span>Mean Length of Stay (ALOS - Days)</span>
-          <output id="out-alos">3.8</output>
-        </label>
-        <input type="range" id="pabon-alos" min="1.0" max="15.0" step="0.2" value="3.8" />
-      </div>
-
-      <div class="ctrl-group">
-        <label for="pabon-discharges">
-          <span>Annual Discharges</span>
-          <output id="out-discharges">8,500</output>
-        </label>
-        <input type="range" id="pabon-discharges" min="500" max="25000" step="250" value="8500" />
-      </div>
-    </div>
-
-    <!-- خلاصه شاخص‌های محاسباتی سریع -->
-    <div class="pabon-kpis">
-      <div class="kpi-card">
-        <span class="kpi-label">Occ. Rate (BOR)</span>
-        <span class="kpi-val" id="kpi-bor">59.0%</span>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-label">Turnover (BTR)</span>
-        <span class="kpi-val" id="kpi-btr">56.7</span>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-label">Interval (BTI)</span>
-        <span class="kpi-val" id="kpi-bti">2.6 d</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- ویژوالایزر تعاملی Pabon Lasso بر پایه SVG -->
-  <div class="pabon-chart-container">
-    <svg id="pabon-svg" viewBox="0 0 360 260" aria-label="Pabon Lasso Diagram"></svg>
-    <div id="pabon-zone-badge" class="zone-badge">Zone II: Excess Capacity / Short Stay</div>
-  </div>
-
-  <p class="tool-insight" id="pabon-policy-insight">
-    <strong>Policy Insight:</strong> High turnover combined with low occupancy indicates rapid patient cycling or possible outpatient misclassification as inpatients.
-  </p>
-</div>
-
-        </div>
-      </div>
-    </div>
-
-    <!-- پنل ۲: حجم نمونه و توان SEM -->
-    <div class="lab-panel" role="tabpanel" id="panel-power" aria-labelledby="tab-power" hidden>
-      <div class="tool-placeholder">
-        <div class="tool-meta">
-          <span class="tool-tag">Psychometrics &amp; SEM</span>
-        </div>
-        <h3 class="tool-title">Questionnaire &amp; SEM Sample Sizer</h3>
-        <p class="tool-desc">Item-to-sample ratios (5:1, 10:1) and RMSEA-driven power simulations with APA report text.</p>
-        <div id="sem-power-mount-point" class="tool-canvas-slot"></div>
-      </div>
-    </div>
-
-    <!-- پنل ۳: تحلیل هزینه-اثربخشی سلامت -->
-    <div class="lab-panel" role="tabpanel" id="panel-cea" aria-labelledby="tab-cea" hidden>
-      <div class="tool-placeholder">
-        <div class="tool-meta">
-          <span class="tool-tag">Health Economics</span>
-        </div>
-        <h3 class="tool-title">Cost-Effectiveness &amp; ICER Visualizer</h3>
-        <p class="tool-desc">Incremental Cost-Effectiveness Ratio (ICER) sandbox mapped against WHO GDP thresholds.</p>
-        <div id="heor-cea-mount-point" class="tool-canvas-slot"></div>
-      </div>
-    </div>
-
-    <!-- پنل ۴: تعادل کوهورت و نمرات تمایل -->
-    <div class="lab-panel" role="tabpanel" id="panel-smd" aria-labelledby="tab-smd" hidden>
-      <div class="tool-placeholder">
-        <div class="tool-meta">
-          <span class="tool-tag">Causal Inference</span>
-        </div>
-        <h3 class="tool-title">Cohort SMD &amp; Love Plot Generator</h3>
-        <p class="tool-desc">Standardized Mean Difference diagnostics for confounding control in observational cohorts.</p>
-        <div id="cohort-smd-mount-point" class="tool-canvas-slot"></div>
-      </div>
-    </div>
-
-    <!-- پنل ۵: پایایی ترکیبی و روایی همگرا -->
-    <div class="lab-panel" role="tabpanel" id="panel-crave" aria-labelledby="tab-crave" hidden>
-      <div class="tool-placeholder">
-        <div class="tool-meta">
-          <span class="tool-tag">Measurement Models</span>
-        </div>
-        <h3 class="tool-title">Composite Reliability &amp; AVE Engine</h3>
-        <p class="tool-desc">Fornell-Larcker criterion and automated indicator diagnostics from standardized factor loadings.</p>
-        <div id="cr-ave-mount-point" class="tool-canvas-slot"></div>
-      </div>
-    </div>
-
-    <!-- پنل ۶: شبیه‌ساز فارست‌پلات متاداده -->
-    <div class="lab-panel" role="tabpanel" id="panel-meta" aria-labelledby="tab-meta" hidden>
-      <div class="tool-placeholder">
-        <div class="tool-meta">
-          <span class="tool-tag">Evidence Synthesis</span>
-        </div>
-        <h3 class="tool-title">Meta-Analysis Forest Plot Sandbox</h3>
-        <p class="tool-desc">Fixed vs. random-effects pooling, I² heterogeneity analysis, and vector forest plot rendering.</p>
-        <div id="meta-forest-mount-point" class="tool-canvas-slot"></div>
-      </div>
-    </div>
-
-  </div>
-</aside>
-
-      </div>
-
-      <section
-        class="panel section"
-        id="research"
-      >
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">Research agenda</span>
-            <h2>Research interests</h2>
-          </div>
-          <p
-            class="fa"
-            lang="fa"
-          >
-            محورهای پژوهشی
-          </p>
-        </div>
-        <div class="interest-grid">
-          <article class="interest">
-            <span class="num">01 / CORE</span>
-            <h3>Health Data Governance</h3>
-            <p
-              class="fa"
-              lang="fa"
-            >
-              حکمرانی داده‌های سلامت
-            </p>
-          </article>
-          <article class="interest">
-            <span class="num">02 / CORE</span>
-            <h3>Health Management &amp; Policy</h3>
-            <p
-              class="fa"
-              lang="fa"
-            >
-              مدیریت و سیاست‌گذاری سلامت
-            </p>
-          </article>
-          <article class="interest">
-            <span class="num">03 / METHODS</span>
-            <h3>SEM &amp; Statistical Computing</h3>
-            <p
-              class="fa"
-              lang="fa"
-            >
-              مدل‌سازی معادلات ساختاری و محاسبات آماری
-            </p>
-          </article>
-          <article class="interest">
-            <span class="num">04 / SYSTEMS</span>
-            <h3>Digital Health &amp; HIS</h3>
-            <p
-              class="fa"
-              lang="fa"
-            >
-              سلامت دیجیتال و سیستم‌های اطلاعات سلامت
-            </p>
-          </article>
-          <article class="interest">
-            <span class="num">05 / SERVICES</span>
-            <h3>Urban Primary Healthcare</h3>
-            <p
-              class="fa"
-              lang="fa"
-            >
-              مراقبت‌های اولیه و سلامت شهری
-            </p>
-          </article>
-          <article class="interest">
-            <span class="num">06 / ECONOMICS</span>
-            <h3>Hospital Cost-Benefit Analysis</h3>
-            <p
-              class="fa"
-              lang="fa"
-            >
-              تحلیل هزینه ـ فایده بیمارستانی
-            </p>
-          </article>
-        </div>
-      </section>
-
-      <section
-        class="panel section"
-        id="publications"
-      >
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">Selected work</span>
-            <h2>Selected publications</h2>
-          </div>
-          <a
-            href="https://scholar.google.com/citations?user=ncZmq8oAAAAJ"
-            target="_blank"
-            rel="noopener noreferrer"
-            >Full list on Google Scholar ↗</a
-          >
-        </div>
-        
-        <p style="color: var(--ink-secondary); margin-bottom: 16px">
-          A representative selection across healthcare service quality, evidence
-          synthesis, environmental health, health policy, patient safety, and
-          hospital performance.
+        <h1 style="margin: 0 0 1rem">Dr. Ehsan Abedini</h1>
+        <p style="margin: 0 0 1rem">
+          This website is built with React and Vite. Please enable JavaScript to
+          view the full experience.
         </p>
-        
-        <div class="publication-list">
-          
-        <article class="publication">
-            <h3>
-              Design and psychometric evaluation of a health system governance assessment tool: a study in the Iranian context
-            </h3>
-            <p>
-            <p><em>International Journal of Health Governance</em>. 2026;31(3):398–418.</p>
-            <p>
-              <a
-                href="https://doi.org/10.1108/IJHG-07-2025-0104"
-                target="_blank"
-                rel="noopener noreferrer"
-                >DOI / Publisher record ↗</a
-              >
-
-            </p>
-            <span class="status">Policy Making & Health Governance</span>
-          </article>
-          <article class="publication">
-            <h3>
-              Evaluation of the reliability and validity of the Persian version of the Reported and Intended Behaviour Scale, a mental health stigma-related behaviour measure
-            </h3>
-
-            <p>
-              <em>Frontiers in Psychiatry</em>. 2025;16(3):227–234.
-            </p>
-            <p>
-              <a
-                href="https://doi.org/10.3389/fpsyt.2025.1553002"
-                target="_blank"
-                rel="noopener noreferrer"
-                >DOI / Publisher record ↗</a
-              >
-
-            </p>
-            <span class="status">Psychometrics</span>
-          </article>
-          
-        <article class="publication">
-            <h3>
-              Comparing the Efficiency of Hospitals in Northern Iran Before and
-              After the Covid-19 Pandemic Using the Pabon Lasso Model
-            </h3>
-
-            <p><em>Africa Journal of Nursing and Midwifery</em>. 2023;25(2):1-17.</p>
-            <p>
-              <a
-                href="https://doi.org/10.21203/rs.3.rs-2502495/v1"
-                target="_blank"
-                rel="noopener noreferrer"
-                >DOI / Publisher record ↗</a
-              >
-            </p>
-            <span class="status"
-              >Hospital performance · Efficiency analysis</span
-            >
-          </article>
-                    <article class="publication">
-            <h3>
-              Ethical Predictability of Patient Safety in Iranian Hospitals
-            </h3>
-            <p>
-
-            <p>
-              <em>International Journal of Risk &amp; Safety in Medicine</em>.
-              2021;32(1):51–60.
-            </p>
-            <p>
-              <a
-                href="https://doi.org/10.3233/JRS-200022"
-                target="_blank"
-                rel="noopener noreferrer"
-                >DOI / Publisher record ↗</a
-              >
-              ·
-              <a
-                href="https://pubmed.ncbi.nlm.nih.gov/32597821/"
-                target="_blank"
-                rel="noopener noreferrer"
-                >PubMed ↗</a
-              >
-            </p>
-            <span class="status">Patient safety · Healthcare ethics</span>
-          </article>
-
-                    <article class="publication">
-            <h3>
-              SWOT Analysis of Health Reform Plan on Healthcare Sector from the
-              Stakeholder Perspective
-            </h3>
-
-            <p>
-              <em>Journal of Mazandaran University of Medical Sciences</em>.
-              2018;28(166):199–212.
-            </p>
-            <p>
-              <a
-                href="https://www.researchgate.net/publication/331997089_SWOT_analysis_of_health_reform_plan_on_healthcare_sector_from_the_stakeholder_perspective"
-                target="_blank"
-                rel="noopener noreferrer"
-                >Article record ↗</a
-              >
-            </p>
-            <span class="status">Health policy · Qualitative research</span>
-          </article>
-          
-        <article class="publication">
-            <h3>
-              Prioritizing of marketing mix elements effects on patients’ tendency to the hospital using analytic hierarchy process
-            </h3>
-            <p>
-
-            <p><em>International Journal of Healthcare Management</em>. 2017;10(1):34-41.</p>
-            <p>
-              <a
-                href="https://doi.org/10.1080/20479700.2016.1231435"
-                target="_blank"
-                rel="noopener noreferrer"
-                >DOI / Publisher record ↗</a
-              >
-              ·
-              <a
-                href="https://www.tandfonline.com/doi/abs/10.1080/20479700.2016.1231435"
-                target="_blank"
-                rel="noopener noreferrer"
-                >Taylor & Francis ↗</a
-              >
-            </p>
-            <span class="status">Hospital service quality</span>
-          </article>
-
-          <article class="publication">
-            <h3>
-              A Systematic Review on the Effects of Polycyclic Aromatic
-              Hydrocarbons on Cardiometabolic Impairment
-            </h3>
-            <p>
-
-            <p>
-              <em>International Journal of Preventive Medicine</em>. 2017;8:19.
-            </p>
-            <p>
-              <a
-                href="https://doi.org/10.4103/ijpvm.IJPVM_144_17"
-                target="_blank"
-                rel="noopener noreferrer"
-                >DOI / Publisher record ↗</a
-              >
-              ·
-              <a
-                href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5404352/"
-                target="_blank"
-                rel="noopener noreferrer"
-                >Full text ↗</a
-              >
-            </p>
-            <span class="status">Environmental health · Systematic review</span>
-          </article>
-
-        </div>
-      </section>
-
-      <section
-        class="panel section"
-        id="academic-service"
-      >
-        <div class="service-kicker">ACADEMIC SERVICE</div>
-        <h2 class="service-heading">Editorial and professional activities</h2>
-
-        <div class="editorial-portfolio-grid">
-          <!-- Card 1: PLOS ONE -->
-          <article class="editorial-card">
-            <div class="editorial-badge">Academic Editor</div>
-            <h3 class="editorial-journal">PLOS ONE</h3>
-            <p class="editorial-summary">
-              Handling peer-review workflows and editorial decisions for
-              interdisciplinary research, quantitative health studies, and
-              health system evaluations.
-            </p>
-            <div class="editorial-footer">
-              <a
-                href="https://journals.plos.org/plosone/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="journal-official-link"
-              >
-                PLOS ONE Profile ↗
-              </a>
-            </div>
-          </article>
-
-          <!-- Card 2: Medical Science -->
-          <article class="editorial-card">
-            <div class="editorial-badge">Editor</div>
-            <h3 class="editorial-journal">Medical Science</h3>
-            <p class="editorial-summary">
-              Editorial governance and evaluation of scholarly submissions
-              specializing in healthcare services, health policy, and healthcare
-              management.
-            </p>
-            <div class="editorial-footer">
-              <a
-                href="https://discoveryjournals.org/medicalscience/Editorial_Board/index.htm"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="journal-official-link"
-              >
-                Editorial Board Record ↗
-              </a>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section
-        class="panel section"
-        id="profiles"
-      >
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">Research identity</span>
-            <h2>Profiles &amp; repositories</h2>
-          </div>
-        </div>
-        <div class="profile-grid">
-          <a
-            class="profile"
-            href="https://scholar.google.com/citations?user=ncZmq8oAAAAJ"
-            target="_blank"
-            rel="noopener noreferrer"
-            ><strong>Google Scholar</strong
-            ><span>Publications and citations ↗</span></a
+        <p style="margin: 0">
+          Official URL:
+          <a href="https://ehsan-abedini.github.io/"
+            >https://ehsan-abedini.github.io/</a
           >
-          <a
-            class="profile"
-            href="https://orcid.org/0000-0003-3767-0780"
-            target="_blank"
-            rel="noopener noreferrer"
-            ><strong>ORCID</strong><span>Persistent researcher ID ↗</span></a
-          >
-          <a
-            class="profile"
-            href="https://elmnet.ir/eid/d-0053-9819"
-            target="_blank"
-            rel="noopener noreferrer"
-            ><strong>Elmnet</strong><span>Research profile ↗</span></a
-          >
-          <a
-            class="profile"
-            href="https://www.wikidata.org/wiki/Q141622304"
-            target="_blank"
-            rel="noopener noreferrer"
-            ><strong>Wikidata</strong><span>Structured public entity ↗</span></a
-          >
-          <a
-            class="profile"
-            href="https://www.researchgate.net/profile/Ehsan-Abedini"
-            target="_blank"
-            rel="noopener noreferrer"
-            ><strong>ResearchGate</strong><span>Research network ↗</span></a
-          >
-          <a
-            class="profile"
-            href="https://github.com/ehsan-abedini"
-            target="_blank"
-            rel="noopener noreferrer"
-            ><strong>GitHub</strong><span>Code and repositories ↗</span></a
-          >
-        </div>
-      </section>
-
-      <section
-        class="panel section"
-        id="contact"
-      >
-        <span class="eyebrow">Connect</span>
-        <h2>Research collaboration</h2>
-        <p style="color: var(--ink-secondary)">
-          For academic collaboration, research discussion, or professional
-          inquiries, use the institutional contact details published by
-          Mazandaran University of Medical Sciences or connect through the
-          academic profiles above.
         </p>
-        <div class="cta">
-          <a
-            class="button"
-            href="https://orcid.org/0000-0003-3767-0780"
-            target="_blank"
-            rel="noopener noreferrer"
-            >Connect via ORCID ↗</a
-          >
-          <a
-            class="button secondary"
-            href="https://github.com/ehsan-abedini"
-            target="_blank"
-            rel="noopener noreferrer"
-            >Technical profile ↗</a
-          >
-        </div>
-      </section>
+      </main>
+    </noscript>
 
-    </main>
-
-    <footer class="site-footer">
-        <div class="footer-container">
-          <div class="footer-left">
-            <span class="copyright"
-              >© 2026 Dr. Ehsan Abedini. All rights reserved.</span
-            >
-            <span class="affiliation"
-              >· Affiliated with Mazandaran University of Medical Sciences</span
-            >
-          </div>
-          <span class="footer-right"
-            >Academic Homepage · Last reviewed: October 2026</span
-          >
-        </div>
-      </footer>
-
-    <button
-      class="back-top"
-      id="backToTop"
-      type="button"
-      aria-label="Back to top"
-      title="Back to top"
-    >
-      ↑
-    </button>
-
-      <!-- Modular Scripts -->
-    <script src="js/main.js" defer></script>
-    <!-- Toolkit Modular Scripts -->
-<script src="js/toolkit/toolkit-core.js" defer></script>
-<script src="js/toolkit/engine-pabon.js" defer></script>
-<script src="js/toolkit/engine-sem.js" defer></script>
-<!-- و سایر موتورها... -->
+    <!-- Vite entry (grounded) -->
     <script
-      data-goatcounter="https://ehsanabedini.goatcounter.com/count"
-      async
-      src="//gc.zgo.at/count.js"
+      type="module"
+      src="/src/main.tsx"
     ></script>
   </body>
 </html>
