@@ -1,0 +1,57 @@
+name: Publish site manually
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - name: Check required publication files
+        shell: bash
+        run: |
+          for file in index.html robots.txt sitemap.xml \
+            googlec68d488698e6b80e.html pabon-lasso-practice.xlsx \
+            assets/favicon.png assets/drea.jpg
+          do
+            test -s "dist/$file" || { echo "Missing or empty: dist/$file"; exit 1; }
+          done
+          cmp public/sitemap.xml dist/sitemap.xml
+          cmp public/googlec68d488698e6b80e.html dist/googlec68d488698e6b80e.html
+          grep -Fx 'Sitemap: https://ehsan-abedini.github.io/sitemap.xml' dist/robots.txt
+          grep -Fq '<loc>https://ehsan-abedini.github.io/</loc>' dist/sitemap.xml
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
