@@ -97,7 +97,6 @@ export const NavMenu: React.FC<NavMenuProps> = ({ items, isCondensed = false }) 
 
   return (
     <nav
-      role="tablist"
       aria-label={t.navigation.label}
       className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1"
     >
@@ -108,21 +107,26 @@ export const NavMenu: React.FC<NavMenuProps> = ({ items, isCondensed = false }) 
           <a
             key={item.id}
             href={`#${item.id}`}
-            role="tab"
-            aria-selected={isActive}
+aria-current={isActive ? 'location' : undefined}
+
             onClick={(e) => handleScrollTo(e, item.id)}
+
             className={`
-              relative inline-flex items-center justify-center font-medium
-              transition-all duration-300 ease-in-out whitespace-nowrap select-none
+              relative inline-flex shrink-0 items-center justify-center border
+              whitespace-nowrap select-none
+              transition-colors duration-200 ease-in-out
+              focus-visible:outline-none focus-visible:ring-2
+              focus-visible:ring-inset focus-visible:ring-emerald-700
               ${isCondensed ? 'px-3 py-1 text-xs rounded-lg' : 'px-4 py-2 text-sm rounded-xl'}
-              ${
-                isActive
-                  ? isCondensed
-                    ? 'bg-emerald-900 text-white shadow-sm font-semibold scale-105'
-                    : 'bg-white text-emerald-950 shadow-md border border-emerald-900/15 font-semibold scale-105'
-                  : 'text-stone-600 hover:text-emerald-900 hover:bg-emerald-950/5 hover:scale-102'
-              }
+${
+  isActive
+    ? 'border-emerald-800 bg-emerald-50 text-emerald-900 font-semibold'
+    : 'border-transparent font-medium text-stone-600 hover:text-emerald-900 hover:bg-stone-100'
+}
+
+
             `}
+
           >
             {item.label}
           </a>

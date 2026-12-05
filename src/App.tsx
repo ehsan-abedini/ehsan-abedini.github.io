@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollProgress } from './components/common/ScrollProgress';
 import { SiteHeader } from './components/layout/Header/SiteHeader';
+import { SiteFooter } from './components/layout/Footer/SiteFooter';
 import { PersianBio } from "./components/sections/About/PersianBio";
 import { EnglishBio } from './components/sections/About/EnglishBio';
 import { ToolboxSidebar } from './features/toolbox/components/ToolboxSidebar';
 import { useLanguage } from './i18n/useLanguage';
+import { books } from './data/books';
 
 
 
@@ -151,7 +153,7 @@ export const App: React.FC = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  View publications ↗
+                  {isPersian ? 'مشاهدهٔ مقالات' : 'View publications'} ↗
                 </a>
 
                 <a
@@ -160,7 +162,7 @@ export const App: React.FC = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  ORCID profile ↗
+                  {isPersian ? 'پروفایل ORCID' : 'ORCID profile'} ↗
                 </a>
               </div>
             </div>
@@ -179,10 +181,10 @@ export const App: React.FC = () => {
         <section id="research" className="space-y-6">
           <div className="flex items-end justify-between gap-6 border-b border-[var(--color-line)] pb-4">
             <div>
-              <p className="text-xs font-semibold tracking-[0.2em] uppercase text-[var(--color-muted)]">Research interests</p>
-              <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-[var(--color-ink)]">Research agenda</h2>
+              <p className="text-xs font-semibold tracking-[0.2em] uppercase text-[var(--color-muted)]">{isPersian ? 'علایق پژوهشی' : 'Research interests'}</p>
+              <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-[var(--color-ink)]">{isPersian ? 'محورهای پژوهشی' : 'Research agenda'}</h2>
             </div>
-            <p className="text-[var(--color-muted)] text-sm font-fa" dir="rtl">محورهای پژوهشی</p>
+
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
@@ -196,7 +198,7 @@ export const App: React.FC = () => {
             ].map((card) => (
               <div key={card.code} className="panel !p-6 hover:shadow-md transition">
                 <div className="flex items-baseline justify-between">
-                  <span className="text-[11px] font-mono font-semibold text-[var(--color-muted)] bg-black/[0.04] px-2 py-0.5 rounded">{card.code}/{card.group}</span>
+                  <span className="text-[11px] font-mono font-semibold text-[var(--color-muted)] bg-black/[0.04] px-2 py-0.5 rounded" dir={isPersian ? 'rtl' : 'ltr'}>{card.code}/{isPersian ? ({ CORE: 'محوری', METHODS: 'روش‌ها', SYSTEMS: 'سامانه‌ها', SERVICES: 'خدمات', ECONOMICS: 'اقتصاد' } as Record<string, string>)[card.group] : card.group}</span>
                 </div>
 <h3
   lang={isPersian ? 'fa' : 'en'}
@@ -216,8 +218,8 @@ export const App: React.FC = () => {
         <section id="publications" className="space-y-6">
           <div className="flex items-end justify-between gap-6 border-b border-[var(--color-line)] pb-4">
             <div>
-              <p className="text-xs font-semibold tracking-[0.2em] uppercase text-[var(--color-muted)]">Selected work</p>
-              <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-[var(--color-ink)]">Selected publications</h2>
+              <p className="text-xs font-semibold tracking-[0.2em] uppercase text-[var(--color-muted)]">{isPersian ? 'آثار منتخب' : 'Selected work'}</p>
+              <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-[var(--color-ink)]">{isPersian ? 'مقالات منتخب' : books.length > 0 ? 'Selected articles' : 'Selected publications'}</h2>
             </div>
 
             <a
@@ -226,7 +228,7 @@ export const App: React.FC = () => {
               target="_blank"
               rel="noopener noreferrer"
             >
-              Full list on Google Scholar ↗
+              {isPersian ? 'فهرست کامل در گوگل اسکالر' : 'Full list on Google Scholar'} ↗
             </a>
           </div>
 
@@ -270,31 +272,68 @@ export const App: React.FC = () => {
           </div>
         </section>
 
+        {books.length > 0 && (
+          <section id="books" aria-labelledby="books-heading" className="space-y-6">
+            <div className="border-b border-[var(--color-line)] pb-4">
+              <h2 id="books-heading" className="text-2xl sm:text-3xl font-bold text-[var(--color-ink)]">
+                {isPersian ? 'کتاب‌ها' : 'Books'}
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 gap-4">
+              {books.map((book) => {
+                const copy = isPersian ? book.fa : book.en;
+                return (
+                  <article key={book.id} className="panel !p-6 flex flex-col items-start gap-4 sm:flex-row">
+                    {book.cover && <img src={book.cover} alt="" loading="lazy" className="w-24 shrink-0 rounded object-contain" />}
+                    <div className="min-w-0 space-y-2">
+                      <h3 className="text-base sm:text-lg font-bold text-[var(--color-ink)]"><bdi>{copy.title}</bdi></h3>
+                      {(copy.role || copy.publisher || copy.year) && (
+                        <p className="text-sm text-[var(--color-muted)]">
+                          {[copy.role, copy.publisher, copy.year].filter(Boolean).map((value, index) => (
+                            <React.Fragment key={index}>{index > 0 && ' · '}<bdi>{value}</bdi></React.Fragment>
+                          ))}
+                        </p>
+                      )}
+                      {copy.description && <p className="text-sm text-[var(--color-ink-secondary)]">{copy.description}</p>}
+                      {book.isbn && <p className="text-sm text-[var(--color-muted)]">{isPersian ? 'شابک' : 'ISBN'}: <bdi dir="ltr">{book.isbn}</bdi></p>}
+                      {book.publisherUrl && (
+                        <a href={book.publisherUrl} target="_blank" rel="noopener noreferrer" className="inline-block text-sm font-semibold text-[var(--color-brand)] hover:underline">
+                          {isPersian ? 'صفحهٔ ناشر' : 'Publisher page'} ↗
+                        </a>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
         {/* EDITORIAL */}
         <section id="editorial" className="space-y-6">
           <div className="flex items-end justify-between gap-6 border-b border-[var(--color-line)] pb-4">
             <div>
-              <p className="text-xs font-semibold tracking-[0.2em] uppercase text-[var(--color-muted)]">Academic service</p>
-              <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-[var(--color-ink)]">Academic Service & Editorial Roles</h2>
+              <p className="text-xs font-semibold tracking-[0.2em] uppercase text-[var(--color-muted)]">{isPersian ? 'خدمات علمی' : 'Academic service'}</p>
+              <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-[var(--color-ink)]">{isPersian ? 'خدمات علمی و نقش‌های تحریریه' : 'Academic Service & Editorial Roles'}</h2>
             </div>
-            <p className="text-[var(--color-muted)] text-sm font-fa" dir="rtl">نقش‌های تحریریه و نظارت علمی</p>
+
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {[
               {
                 org: 'PLOS ONE',
-                role: 'Academic Editor',
-                desc: 'Overseeing rigorous peer review for submissions in health services research, quantitative modeling, epidemiology, and health policy.',
+                role: isPersian ? 'دبیر علمی' : 'Academic Editor',
+                desc: isPersian ? 'نظارت بر داوری علمی دقیق مقالات در زمینهٔ پژوهش خدمات سلامت، مدل‌سازی کمّی، اپیدمیولوژی و سیاست‌گذاری سلامت.' : 'Overseeing rigorous peer review for submissions in health services research, quantitative modeling, epidemiology, and health policy.',
                 href: 'https://journals.plos.org/plosone/',
-                linkLabel: 'PLOS ONE Profile',
+                linkLabel: isPersian ? 'پروفایل در PLOS ONE' : 'PLOS ONE Profile',
               },
               {
                 org: 'Medical Science',
-                role: 'Editor',
-                desc: 'Editorial oversight for manuscripts covering clinical outcomes, health systems research, and quantitative public health studies.',
+                role: isPersian ? 'عضو تحریریه' : 'Editor',
+                desc: isPersian ? 'نظارت تحریریه بر مقالات مرتبط با پیامدهای بالینی، پژوهش نظام سلامت و مطالعات کمّی سلامت عمومی.' : 'Editorial oversight for manuscripts covering clinical outcomes, health systems research, and quantitative public health studies.',
                 href: 'https://discoveryjournals.org/',
-                linkLabel: 'Editorial Board Record',
+                linkLabel: isPersian ? 'صفحهٔ هیئت تحریریه' : 'Editorial Board Record',
               },
             ].map((c) => (
               <div key={c.org} className="panel !p-6">
@@ -312,8 +351,8 @@ export const App: React.FC = () => {
         {/* PROFILES */}
         <section id="profiles" className="space-y-6">
           <div className="border-b border-[var(--color-line)] pb-4">
-            <p className="text-xs font-semibold tracking-[0.2em] uppercase text-[var(--color-muted)]">Profiles & repositories</p>
-            <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-[var(--color-ink)]">Profiles</h2>
+            <p className="text-xs font-semibold tracking-[0.2em] uppercase text-[var(--color-muted)]">{isPersian ? 'پروفایل‌ها و مخازن' : 'Profiles & repositories'}</p>
+            <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-[var(--color-ink)]">{isPersian ? 'پروفایل‌ها' : 'Profiles'}</h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -335,14 +374,15 @@ export const App: React.FC = () => {
         {/* CONTACT */}
         <section id="contact" className="space-y-6">
           <div className="border-b border-[var(--color-line)] pb-4">
-            <p className="text-xs font-semibold tracking-[0.2em] uppercase text-[var(--color-muted)]">Research collaboration</p>
-            <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-[var(--color-ink)]">Contact</h2>
+            <p className="text-xs font-semibold tracking-[0.2em] uppercase text-[var(--color-muted)]">{isPersian ? 'همکاری پژوهشی' : 'Research collaboration'}</p>
+            <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-[var(--color-ink)]">{isPersian ? 'تماس' : 'Contact'}</h2>
           </div>
 
           <div className="panel !p-8">
             <p className="text-[var(--color-ink-secondary)] leading-relaxed">
-              If you would like to collaborate, please use official contact channels of Mazandaran University of Medical Sciences
-              or connect via academic profiles.
+              {isPersian
+                ? 'برای همکاری، لطفاً از راه‌های ارتباطی رسمی دانشگاه علوم پزشکی مازندران استفاده کنید یا از طریق پروفایل‌های علمی در ارتباط باشید.'
+                : 'If you would like to collaborate, please use official contact channels of Mazandaran University of Medical Sciences or connect via academic profiles.'}
             </p>
 
             <div className="mt-6 flex flex-wrap gap-3">
@@ -352,7 +392,7 @@ export const App: React.FC = () => {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Connect via ORCID ↗
+                {isPersian ? 'ارتباط از طریق ORCID' : 'Connect via ORCID'} ↗
               </a>
 
               <a
@@ -361,38 +401,27 @@ export const App: React.FC = () => {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Technical profile ↗
+                {isPersian ? 'پروفایل فنی' : 'Technical profile'} ↗
               </a>
             </div>
           </div>
         </section>
 
-        {/* FOOTER */}
-        <footer className="pt-4 pb-12 text-xs text-[var(--color-muted)]">
-          <div className="border-t border-[var(--color-line)] pt-6 flex flex-col sm:flex-row justify-between gap-4">
-            <div>
-              <p className="font-semibold text-[var(--color-ink)]">© 2026 Dr. Ehsan Abedini. All rights reserved.</p>
-              <p className="mt-0.5">Affiliated with Mazandaran University of Medical Sciences</p>
-            </div>
-            <div className="sm:text-right">
-              <p>Academic Homepage</p>
-              <p className="mt-0.5">Last reviewed: October 2026</p>
-            </div>
-          </div>
-        </footer>
+
 
         {showBackTop && (
           <button
             type="button"
             onClick={scrollToTop}
             className="fixed bottom-6 right-6 z-[1000] w-10 h-10 rounded-full bg-white border border-[var(--color-line)] shadow-md hover:bg-black/[0.03] transition flex items-center justify-center text-[var(--color-ink)]"
-            aria-label="Back to top"
-            title="Back to top"
+            aria-label={isPersian ? 'بازگشت به بالا' : 'Back to top'}
+            title={isPersian ? 'بازگشت به بالا' : 'Back to top'}
           >
             ↑
           </button>
         )}
       </main>
+      <SiteFooter />
     </div>
   );
 };

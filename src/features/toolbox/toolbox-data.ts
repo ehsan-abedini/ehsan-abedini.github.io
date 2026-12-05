@@ -23,7 +23,8 @@ export interface Gadget {
   icon: React.ElementType;
 }
 
-export const GADGETS: Gadget[] = [
+export const GADGETS = [
+
   {
     id: 'pabon-lasso',
     titleEn: 'Pabon Lasso & Benchmarking Sandbox',
@@ -131,4 +132,6 @@ export const GADGETS: Gadget[] = [
       'نمودار جنگلی (Forest Plot)، نمودار قیفی برای اریب انتشار و رگرسیون زیرگروه.',
     icon: Database,
   },
-];
+] as const satisfies readonly Gadget[];
+
+export type ToolId = (typeof GADGETS)[number]['id'];

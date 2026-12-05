@@ -169,3 +169,52 @@
   padding: 0.5rem;
   text-align: center;
 }
+
+
+/* Shared interaction and bilingual identity */
+@layer base {
+  :where(
+    a[href],
+    button,
+    select,
+    summary,
+    input[type="button"],
+    input[type="submit"],
+    input[type="reset"],
+    input[type="checkbox"],
+    input[type="radio"],
+    input[type="file"],
+    input[type="range"],
+    [role="button"],
+    [role="tab"]
+  ):not(:disabled):not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  :where(button, input, select, textarea):disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  :where(input, select, textarea, summary, [role="button"], [role="tab"], svg [tabindex]):focus-visible {
+    outline: 3px solid #f59e0b;
+    outline-offset: 3px;
+  }
+
+  [lang="en"] {
+    font-family: var(--font-sans);
+  }
+}
+
+/* Keep the author's name visually consistent even though it is a link. */
+.identity-home-link,
+.identity-home-link:visited,
+.footer-author-link,
+.footer-author-link:visited {
+  color: inherit;
+}
+.identity-home-link:hover,
+.footer-author-link:hover {
+  color: var(--color-brand-dark);
+  text-decoration: underline;
+}

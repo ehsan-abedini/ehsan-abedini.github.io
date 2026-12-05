@@ -1,181 +1,75 @@
+import type { DataOrigin } from '../lib/dataOrigin';
+import type { ReportInput } from '../lib/reportSeries';
+import PublicationPlot from './PublicationPlot';
 import { useState } from 'react';
 import type { ClassifiedWard, QuadrantCutoffs } from '../types';
-import { QUADRANT_META } from '../types';
 import { fmt } from '../lib/format';
-
-interface BenchmarkPlotProps {
-  wards: ClassifiedWard[];
-  cutoffs: QuadrantCutoffs;
-  periodDays: number;
-}
-
-export default function BenchmarkPlot({ wards, cutoffs, periodDays }: BenchmarkPlotProps) {
-  const [hoveredWard, setHoveredWard] = useState<ClassifiedWard | null>(null);
-
-  if (wards.length === 0) {
-    return (
-      <div className="panel p-12 text-center text-slate-400">
-        داده‌ای برای ترسیم نمودار موجود نیست. لطفاً از پنل بالا داده وارد کنید یا نمونه بارگذاری نمایید.
-      </div>
-    );
-  }
-
-  // SVG dimensions & padding
-  const width = 640;
-  const height = 480;
-  const margin = { top: 40, right: 40, bottom: 60, left: 60 };
-  const plotWidth = width - margin.left - margin.right;
-  const plotHeight = height - margin.top - margin.bottom;
-
-  // Max scale bounds (with safety margins)
-  const maxBor = Math.max(120, ...wards.map(w => w.bor * 1.1), cutoffs.borMean * 1.5);
-  const maxBto = Math.max(120, ...wards.map(w => w.bto * 1.3), cutoffs.btoMean * 1.5);
-
-  const scaleX = (bor: number) => margin.left + (Math.min(bor, maxBor) / maxBor) * plotWidth;
-  const scaleY = (bto: number) => margin.top + plotHeight - (Math.min(bto, maxBto) / maxBto) * plotHeight;
-
-  // Mean cutoff lines coordinates
-  const meanX = scaleX(cutoffs.borMean);
-  const meanY = scaleY(cutoffs.btoMean);
-
-  return (
-    <div className="panel p-6 space-y-4">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-[var(--color-line)] pb-4">
-        <div>
-          <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-            نمودار چهارگانه پابن-لاسلو (Pabon Lasso Scatter Plot)
-          </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            محور افقی: درصد اشغال تخت (BOR٪) | محور عمودی: نرخ گردش تخت (BTO) | خطوط تقاطع: میانگین کل
-          </p>
-        </div>
-        <div className="text-xs px-3 py-1 rounded bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900">
-          دوره ارزیابی: {periodDays} روز
-        </div>
-      </div>
-
-      <div className="relative w-full overflow-x-auto flex justify-center bg-slate-50/50 dark:bg-slate-900/40 rounded-xl p-4 border border-[var(--color-line)]">
-        <svg viewBox={`0 0 ${width} ${height}`} className="w-full max-w-[640px] h-auto select-none">
-          {/* Quadrant Background Fills */}
-          {/* Q3: Top-Left (Low BOR, High BTO) */}
-          <rect x={margin.left} y={margin.top} width={meanX - margin.left} height={meanY - margin.top} fill="rgba(14, 165, 233, 0.04)" />
-          {/* Q4: Top-Right (High BOR, High BTO - Optimal) */}
-          <rect x={meanX} y={margin.top} width={width - margin.right - meanX} height={meanY - margin.top} fill="rgba(16, 185, 129, 0.06)" />
-          {/* Q1: Bottom-Left (Low BOR, Low BTO) */}
-          <rect x={margin.left} y={meanY} width={meanX - margin.left} height={height - margin.bottom - meanY} fill="rgba(239, 68, 68, 0.04)" />
-          {/* Q2: Bottom-Right (High BOR, Low BTO) */}
-          <rect x={meanX} y={meanY} width={width - margin.right - meanX} height={height - margin.bottom - meanY} fill="rgba(245, 158, 11, 0.04)" />
-
-          {/* Grid lines & Ticks */}
-          {[0, 25, 50, 75, 100].map(val => {
-            if (val > maxBor) return null;
-            const x = scaleX(val);
-            return (
-              <g key={`xtick-${val}`}>
-                <line x1={x} y1={margin.top} x2={x} y2={height - margin.bottom} stroke="currentColor" className="text-slate-200 dark:text-slate-800" strokeDasharray="3 3" />
-                <text x={x} y={height - margin.bottom + 18} textAnchor="middle" className="text-[10px] fill-slate-400 font-mono">
-                  {val}%
-                </text>
-              </g>
-            );
-          })}
-
-          {[0, Math.round(maxBto * 0.25), Math.round(maxBto * 0.5), Math.round(maxBto * 0.75), Math.round(maxBto)].map(val => {
-            const y = scaleY(val);
-            return (
-              <g key={`ytick-${val}`}>
-                <line x1={margin.left} y1={y} x2={width - margin.right} y2={y} stroke="currentColor" className="text-slate-200 dark:text-slate-800" strokeDasharray="3 3" />
-                <text x={margin.left - 10} y={y + 4} textAnchor="end" className="text-[10px] fill-slate-400 font-mono">
-                  {val}
-                </text>
-              </g>
-            );
-          })}
-
-          {/* Axes */}
-          <line x1={margin.left} y1={height - margin.bottom} x2={width - margin.right} y2={height - margin.bottom} stroke="currentColor" className="text-slate-400" strokeWidth="1.5" />
-          <line x1={margin.left} y1={margin.top} x2={margin.left} y2={height - margin.bottom} stroke="currentColor" className="text-slate-400" strokeWidth="1.5" />
-
-          {/* Axis Labels */}
-          <text x={margin.left + plotWidth / 2} y={height - 15} textAnchor="middle" className="text-xs font-medium fill-slate-600 dark:text-slate-300">
-            درصد اشغال تخت (BOR ٪)
-          </text>
-          <text transform={`translate(18, ${margin.top + plotHeight / 2}) rotate(-90)`} textAnchor="middle" className="text-xs font-medium fill-slate-600 dark:text-slate-300">
-            نرخ گردش تخت (BTO)
-          </text>
-
-          {/* Mean Cutoff Reference Lines */}
-          <line x1={meanX} y1={margin.top} x2={meanX} y2={height - margin.bottom} stroke="#f43f5e" strokeWidth="1.5" strokeDasharray="5 5" />
-          <line x1={margin.left} y1={meanY} x2={width - margin.right} y2={meanY} stroke="#f43f5e" strokeWidth="1.5" strokeDasharray="5 5" />
-
-          {/* Cutoff labels */}
-          <text x={meanX + 4} y={margin.top + 12} className="text-[10px] fill-rose-600 dark:fill-rose-400 font-mono font-semibold">
-            میانگین BOR: {fmt(cutoffs.borMean)}%
-          </text>
-          <text x={width - margin.right - 4} y={meanY - 6} textAnchor="end" className="text-[10px] fill-rose-600 dark:fill-rose-400 font-mono font-semibold">
-            میانگین BTO: {fmt(cutoffs.btoMean)}
-          </text>
-
-          {/* Ward Bubbles */}
-          {wards.map(ward => {
-            const cx = scaleX(ward.bor);
-            const cy = scaleY(ward.bto);
-            const isHovered = hoveredWard?.id === ward.id;
-
-            // Quadrant color mapping
-            const colorMap = {
-              Q1: '#ef4444', // Red
-              Q2: '#f59e0b', // Amber
-              Q3: '#0ea5e9', // Sky
-              Q4: '#10b981', // Emerald
-            };
-            const fillColor = colorMap[ward.quadrant];
-
-            return (
-              <g key={ward.id} className="cursor-pointer transition-transform" onMouseEnter={() => setHoveredWard(ward)} onMouseLeave={() => setHoveredWard(null)}>
-                {/* Glow ring on hover */}
-                {isHovered && <circle cx={cx} cy={cy} r={14} fill={fillColor} opacity={0.3} className="animate-pulse" />}
-                {/* Main Ward Node */}
-                <circle
-                  cx={cx}
-                  cy={cy}
-                  r={isHovered ? 9 : 7}
-                  fill={fillColor}
-                  stroke="#ffffff"
-                  strokeWidth="2"
-                  className="transition-all duration-200 shadow-md"
-                />
-
-                {/* Ward label abbreviation / short text */}
-                <text x={cx} y={cy - 12} textAnchor="middle" className={`text-[10px] font-bold ${isHovered ? 'fill-slate-900 dark:fill-white font-black scale-110' : 'fill-slate-700 dark:fill-slate-300'}`}>
-                  {ward.label.length > 10 ? ward.label.substring(0, 8) + '…' : ward.label}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
-
-        {/* Floating Tooltip card */}
-        {hoveredWard && (
-          <div className="absolute bottom-6 right-6 z-10 bg-white/95 dark:bg-slate-900/95 backdrop-blur border border-slate-200 dark:border-slate-700 p-3 rounded-xl shadow-xl max-w-xs text-xs space-y-1 animate-in fade-in zoom-in-95 duration-150">
-            <div className="font-bold text-slate-900 dark:text-slate-100 flex items-center justify-between gap-2">
-              <span>{hoveredWard.label}</span>
-              <span className={`px-2 py-0.5 rounded text-[10px] font-semibold text-white bg-slate-700`}>
-                {hoveredWard.quadrant} - {QUADRANT_META[hoveredWard.quadrant].titleFa}
-              </span>
-            </div>
-            <div className="grid grid-cols-3 gap-2 pt-1 border-t border-slate-100 dark:border-slate-800 text-slate-600 dark:text-slate-300 font-mono">
-              <div>BOR: <span className="font-bold text-slate-900 dark:text-slate-100">{fmt(hoveredWard.bor)}%</span></div>
-              <div>BTO: <span className="font-bold text-slate-900 dark:text-slate-100">{fmt(hoveredWard.bto)}</span></div>
-              <div>ALOS: <span className="font-bold text-slate-900 dark:text-slate-100">{fmt(hoveredWard.alos)} روز</span></div>
-            </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-100 dark:border-slate-800">
-              {QUADRANT_META[hoveredWard.quadrant].interpretationFa}
-
-            </p>
-          </div>
-        )}
-      </div>
-    </div>
-  );
+import { quadrantCopy } from '../lib/quadrantCopy';
+import { usePabonLanguage } from '../lib/usePabonLanguage';
+interface BenchmarkPlotProps { wards: ClassifiedWard[]; cutoffs: QuadrantCutoffs; periodDays: number; dataOrigin: DataOrigin; fixedReference?: boolean; showPublication?: boolean; wordReport?: ReportInput }
+export default function BenchmarkPlot({ wards, cutoffs, periodDays, dataOrigin, fixedReference = false, showPublication = true, wordReport }: BenchmarkPlotProps) {
+ const { text: t, dir, language } = usePabonLanguage();
+ const [activeId, setActiveId] = useState<string | null>(null);
+ const [hoverId, setHoverId] = useState<string | null>(null);
+ const displayAlos = (ward: ClassifiedWard) => `${fmt(ward.alos)}${ward.rawActivity ? '*' : ''}`;
+ const active = wards.find(w => w.id === activeId);
+ if (!wards.length) return <div className="panel p-12 text-center" lang={language} dir={dir}>{t('داده‌ای برای ترسیم نمودار موجود نیست. داده وارد کنید یا نمونه بارگذاری نمایید.', 'No data to plot. Enter unit data or load the educational sample.')}</div>;
+ const width = 640, height = 480;
+ const m = { top: 40, right: 40, bottom: 60, left: 60 };
+ const pw = width - m.left - m.right, ph = height - m.top - m.bottom;
+ const maxBor = Math.max(120, ...wards.map(w => w.bor * 1.1), cutoffs.borMean * 1.5);
+ const maxBto = Math.max(120, ...wards.map(w => w.bto * 1.3), cutoffs.btoMean * 1.5);
+ const x = (v: number) => m.left + Math.min(v, maxBor) / maxBor * pw;
+ const y = (v: number) => m.top + ph - Math.min(v, maxBto) / maxBto * ph;
+ const mx = x(cutoffs.borMean), my = y(cutoffs.btoMean);
+ const [left, top, right, bottom] = [m.left, m.top, width - m.right, height - m.bottom];
+ const quadrantLabels = [
+   { label: 'Q₁', x1: left, x2: mx, y1: my, y2: bottom },
+   { label: 'Q₂', x1: mx, x2: right, y1: my, y2: bottom },
+   { label: 'Q₃', x1: left, x2: mx, y1: top, y2: my },
+   { label: 'Q₄', x1: mx, x2: right, y1: top, y2: my },
+ ];
+ const selected = wards.find(w => w.id === activeId);
+ const nearby = selected ? wards.filter(w => w.id !== selected.id && Math.hypot(x(w.bor) - x(selected.bor), y(w.bto) - y(selected.bto)) <= 18) : [];
+ const highlightedId = activeId ?? hoverId;
+ return <section className="panel space-y-4 p-6" lang={language} dir={dir}>
+ <h3 className="text-lg font-bold">{t('نمودار چهارگانهٔ پابن‌لاسو', 'Pabon–Lasso scatter plot')}</h3>
+ <p className="text-sm font-semibold">{t('واحد هر نقطه: یک {unit}', 'Each point represents one {unit}')}</p>
+ <p className="text-xs text-slate-500">{fixedReference ? t('خطوط مرجع تمرین ثابت‌اند: اشغال تخت ۷۰٪ و گردش تخت ۲۵ بار در دوره.', 'Fixed exercise reference lines: 70% occupancy and 25 turnovers per period.') : t('محور افقی: اشغال تخت؛ محور عمودی: گردش تخت؛ خطوط مرجع: میانگین سادهٔ {units}، نه هدف یا استاندارد عملکرد.', 'Horizontal axis: bed occupancy; vertical axis: bed turnover; reference lines: unweighted unit means, not performance targets or standards')}</p>
+ <p className="text-sm">{t('جای نقطه فقط از درصد اشغال تخت و گردش تخت به دست می‌آید. مدت اقامت برای تفسیر و بررسی سازگاری داده‌هاست، نه تعیین ناحیه.', 'Only bed occupancy and bed turnover determine the point’s position. Length of stay supports interpretation and consistency checks; it does not determine the quadrant.')}</p>
+ <p className="text-xs">{t(`دورهٔ گزارش‌دهی: ${periodDays} روز`, `Reporting period: ${periodDays} days`)}</p>
+ <p className="text-sm text-slate-600">{t('برای نقاط نزدیک یا هم‌پوشان، واحد را از فهرست یا جدول زیر انتخاب کنید. انتخاب ثابت می‌ماند؛ مختصات نقاط تغییر نمی‌کنند.', 'For nearby or overlapping points, select a unit from the list or table below. Selection persists; point coordinates are not changed.')}</p>
+ <div className="sm:hidden"><label className="block text-sm font-semibold">{t('انتخاب {unit}', 'Select {unit}')}
+ <select className="mt-2 block w-full rounded-xl border bg-transparent p-3" value={selected?.id ?? ''} onChange={event => setActiveId(event.target.value || null)}>
+ <option value="">{t('بدون انتخاب', 'No selection')}</option>
+ {wards.map(w => <option key={w.id} value={w.id}>{w.label} — BOR {fmt(w.bor)}%, BTO {fmt(w.bto)}</option>)}
+ </select></label></div>
+ <button type="button" className="rounded-lg border px-3 py-2 text-sm disabled:opacity-50" disabled={activeId === null} onClick={() => setActiveId(null)}>{t('لغو انتخاب واحد روی نمودار', 'Deselect unit on chart')}</button>
+ <p className="text-xs text-[var(--color-muted)]">{t('این دکمه فقط برجسته‌سازیِ واحد انتخاب‌شده را لغو می‌کند؛ داده‌ها حذف نمی‌شوند.', 'This only removes the selected unit’s highlight. It does not delete any data.')}</p>
+ <div dir="ltr" className="overflow-x-auto rounded-xl border p-3"><svg viewBox={`0 0 ${width} ${height}`} className="mx-auto h-auto w-full min-w-[480px] max-w-[640px]" role="img"
+ aria-label={t('نمودار اشغال تخت و گردش تخت؛ جزئیات هر {unit} با تمرکز یا اشاره نمایش داده می‌شود.', 'Bed occupancy versus bed turnover; focus or point to a unit to view details.')}>
+ <rect x={m.left} y={m.top} width={mx-m.left} height={my-m.top} fill="#0ea5e9" fillOpacity={0.06}/><rect x={mx} y={m.top} width={width-m.right-mx} height={my-m.top} fill="#10b981" fillOpacity={0.06}/><rect x={m.left} y={my} width={mx-m.left} height={height-m.bottom-my} fill="#ef4444" fillOpacity={0.06}/><rect x={mx} y={my} width={width-m.right-mx} height={height-m.bottom-my} fill="#f59e0b" fillOpacity={0.06}/>
+ {[0,25,50,75,100].map(v => <g key={`x${v}`}><line x1={x(v)} x2={x(v)} y1={m.top} y2={height-m.bottom} stroke="#94a3b8" strokeOpacity={0.3} strokeDasharray="3 3"/><text x={x(v)} y={height-m.bottom+18} textAnchor="middle" fontSize={10} fill="currentColor">{v}%</text></g>)}
+ {[0,.25,.5,.75,1].map(f => { const v = Math.round(maxBto*f); return <g key={f}><line x1={m.left} x2={width-m.right} y1={y(v)} y2={y(v)} stroke="#94a3b8" strokeOpacity={0.3} strokeDasharray="3 3"/><text x={m.left-10} y={y(v)+4} textAnchor="end" fontSize={10} fill="currentColor">{v}</text></g>; })}
+ <path d={`M ${m.left} ${m.top} V ${height-m.bottom} H ${width-m.right}`} fill="none" stroke="#94a3b8"/>
+ <text x={m.left+pw/2} y={height-15} textAnchor="middle" fontSize={12} fill="currentColor">{t('درصد اشغال تخت (BOR %)', 'Bed occupancy rate (BOR %)')}</text><text transform={`translate(18,${m.top+ph/2}) rotate(-90)`} textAnchor="middle" fontSize={12} fill="currentColor">{t('گردش تخت (BTO)', 'Bed turnover (BTO)')}</text>
+ <line x1={mx} x2={mx} y1={m.top} y2={height-m.bottom} stroke="#f43f5e" strokeDasharray="5 5"/><line x1={m.left} x2={width-m.right} y1={my} y2={my} stroke="#f43f5e" strokeDasharray="5 5"/>
+ <g pointerEvents="none" aria-hidden="true">
+   {quadrantLabels.map(({ label, x1, x2, y1, y2 }) => {
+     const fontSize = Math.min(15, (x2 - x1) / 1.8, (y2 - y1) * 0.7);
+     if (fontSize < 7) return null;
+     return <text key={label} x={(x1 + x2) / 2} y={(y1 + y2) / 2}
+       textAnchor="middle" dominantBaseline="central" direction="ltr" fontSize={fontSize} fontWeight="700" fill="currentColor" opacity={0.7}>{label}</text>;
+   })}
+ </g>
+ <text x={mx+4} y={m.top+12} fontSize={10} fill="#f43f5e">{fixedReference ? t('مرجع BOR', 'Reference BOR') : t('میانگین BOR', 'Mean BOR')}: {fmt(cutoffs.borMean)}%</text><text x={width-m.right-4} y={my-6} textAnchor="end" fontSize={10} fill="#f43f5e">{fixedReference ? t('مرجع BTO', 'Reference BTO') : t('میانگین BTO', 'Mean BTO')}: {fmt(cutoffs.btoMean)}</text>
+ {wards.map(w => <g key={w.id} tabIndex={0} role="img" aria-label={`${w.label}: BOR ${fmt(w.bor)}%, BTO ${fmt(w.bto)}, ALOS ${displayAlos(w)}${w.rawActivity ? t(' (برآوردی)', ' (estimated)') : ''} ${t('روز', 'days')}, ${w.quadrant}`} onFocus={() => setHoverId(w.id)} onBlur={() => setHoverId(null)} onMouseEnter={() => setHoverId(w.id)} onMouseLeave={() => setHoverId(null)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setActiveId(w.id); } }} onClick={() => setActiveId(w.id)}><title>{w.label}: BOR {fmt(w.bor)}%, BTO {fmt(w.bto)}, ALOS {displayAlos(w)}</title><circle cx={x(w.bor)} cy={y(w.bto)} r={highlightedId === w.id ? 9 : 7} fill={quadrantCopy[w.quadrant].color} stroke="white" strokeWidth={2}/><text x={x(w.bor)} y={y(w.bto)-12} textAnchor="middle" fontSize={10} fill="currentColor" style={{ unicodeBidi: 'plaintext' }}>{w.label.length > 10 ? `${w.label.slice(0,8)}…` : w.label}</text></g>)}
+ {selected && <circle cx={x(selected.bor)} cy={y(selected.bto)} r={12} fill="none" stroke="#0f172a" strokeWidth={2} pointerEvents="none" />}
+ </svg></div>
+ {selected && nearby.length > 0 && <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm"><p>{t('واحدهای نزدیک یا هم‌پوشان — شامل واحد انتخاب‌شده (فاصله حداکثر ۱۸ واحد در مختصات داخلی نمودار؛ نه معیار تشابه آماری):', 'Nearby or overlapping units — including the selected unit (within 18 internal chart units; not a statistical similarity criterion):')}</p><div className="mt-2 flex flex-wrap gap-2">{[selected, ...nearby].map(w => <button type="button" aria-pressed={w.id === selected.id} className={`rounded-lg border px-3 py-2 ${w.id === selected.id ? 'bg-emerald-100 font-bold' : 'bg-white'}`} key={w.id} onClick={() => setActiveId(w.id)}><bdi>{w.label}</bdi>{w.id === selected.id ? ` ✓ ${t('(انتخاب‌شده)', '(selected)')}` : ''}</button>)}</div></div>}
+ <div className="hidden overflow-x-auto sm:block"><table className="w-full text-center text-sm"><caption className="mb-2 text-start font-semibold">{t('مقایسه و انتخاب واحد در نمودار', 'Compare and select a chart unit')}</caption><thead><tr><th scope="col" className="p-2">{t('واحد', 'Unit')}</th><th scope="col" className="p-2"><bdi dir="ltr">BOR (%)</bdi></th><th scope="col" className="p-2"><bdi dir="ltr">BTO</bdi></th><th scope="col" className="p-2"><bdi dir="ltr">ALOS</bdi></th></tr></thead><tbody>{wards.map(w => <tr key={w.id} className={selected?.id === w.id ? 'bg-emerald-50' : ''}><th scope="row" className="p-2"><button type="button" aria-pressed={selected?.id === w.id} className="rounded-lg border px-3 py-2" onClick={() => setActiveId(w.id)}><bdi>{w.label}</bdi>{selected?.id === w.id ? ' ✓' : ''}</button></th><td className="p-2 tabular-nums"><bdi dir="ltr">{fmt(w.bor)}</bdi></td><td className="p-2 tabular-nums"><bdi dir="ltr">{fmt(w.bto)}</bdi></td><td className="p-2 tabular-nums"><bdi dir="ltr">{displayAlos(w)}</bdi></td></tr>)}</tbody></table></div>
+ {wards.some(w => w.rawActivity) && <p className="text-xs text-slate-600">{t('ستاره: برآورد مدت اقامت از تقسیم تخت‌روز اشغالی بر تعداد خروج‌ها (با احتساب فوت).', '* Estimated length of stay: occupied bed-days divided by discharges (including deaths).')}</p>}
+ {active && <div className="rounded-xl border p-3 text-xs" role="status"><h4 className="font-bold"><bdi>{active.label}</bdi> — {active.quadrant}: {t(quadrantCopy[active.quadrant].fa, quadrantCopy[active.quadrant].en)}</h4><p className="my-2" dir="ltr">BOR: {fmt(active.bor)}% · BTO: {fmt(active.bto)} · ALOS: {displayAlos(active)} {t('روز', 'days')}</p><p>{t(quadrantCopy[active.quadrant].faDetail, quadrantCopy[active.quadrant].enDetail)}</p></div>}
+ {showPublication && <details className="rounded-xl border p-3"><summary className="cursor-pointer font-semibold">{t('نمای انتشار و دانلود خروجی‌ها', 'Publication view and downloads')}</summary><div className="mt-4"><PublicationPlot wards={wards} cutoffs={cutoffs} periodDays={periodDays} dataOrigin={dataOrigin} wordReport={wordReport} /></div></details>}
+ </section>;
 }

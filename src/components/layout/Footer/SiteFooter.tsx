@@ -1,36 +1,29 @@
-import React from 'react';
-import { ExternalLink } from '../../common/ExternalLink';
+import { Link } from 'react-router-dom';
+import { useLanguage } from '../../../i18n/useLanguage';
 
-export const SiteFooter: React.FC = () => {
+/** Shared by the academic home page and tool pages. */
+export function SiteFooter() {
+  const { language, isPersian } = useLanguage();
+  // Keep the supplied year/review date; do not imply a new editorial review.
   return (
-    <footer className="site-footer w-full max-w-5xl mx-auto px-4 py-8 mt-16 border-t border-slate-800/80 text-sm text-slate-400">
-      <div className="footer-container flex flex-col md:flex-row items-center justify-between gap-4 bg-slate-900/40 backdrop-blur-md p-6 rounded-2xl border border-slate-800/50 shadow-lg">
-        {/* Left Side: Copyright & Affiliation */}
-        <div className="footer-left flex flex-col md:flex-row items-center gap-2 md:gap-4 text-center md:text-right">
-          <span className="copyright font-medium text-slate-300">
-            © 2026 Dr. Ehsan Abedini. All rights reserved.
-          </span>
-          <span className="hidden md:inline text-slate-600">·</span>
-          <span className="affiliation text-xs text-slate-400">
-            Mazandaran University of Medical Sciences
-          </span>
+    <footer lang={language} dir={isPersian ? 'rtl' : 'ltr'}
+      className={`site-footer mx-auto w-full max-w-6xl px-4 pb-10 pt-8 text-xs text-[var(--color-muted)] sm:px-6 ${isPersian ? 'font-fa' : 'font-sans'}`}>
+      <div className="flex flex-col justify-between gap-5 border-t border-[var(--color-line)] pt-6 sm:flex-row">
+        <div className="space-y-1">
+          <p className="font-semibold text-[var(--color-ink)]">
+            <bdi>© 2026</bdi>{' '}
+            <Link to={`/${language}/#about`} className="footer-author-link">
+              {isPersian ? 'دکتر احسان عابدینی' : 'Dr. Ehsan Abedini'}
+            </Link>
+            {isPersian ? '. تمامی حقوق محفوظ است.' : '. All rights reserved.'}
+          </p>
         </div>
-
-        {/* Right Side: Metadata & Status */}
-        <div className="footer-right flex items-center gap-3 text-xs text-slate-500">
-          <span>Academic Homepage</span>
-          <span>·</span>
-          <span>Last reviewed: October 2026</span>
-          <span>·</span>
-          <ExternalLink
-            href="https://github.com/ehsan-abedini"
-            className="text-blue-400 hover:text-blue-350 transition-colors"
-          >
-            GitHub ↗
-          </ExternalLink>
+        <div className="space-y-1 text-start sm:text-end">
+          <p>{isPersian ? 'وب‌سایت دانشگاهی و ابزارهای پژوهشی' : 'Academic website & research tools'}</p>
+          <p>{isPersian ? 'آخرین بازبینی: اکتبر ۲۰۲۶' : 'Last reviewed: October 2026'}</p>
+          <a href="https://github.com/ehsan-abedini" target="_blank" rel="noopener noreferrer" className="inline-block font-medium hover:underline" lang="en" dir="ltr">GitHub ↗</a>
         </div>
-
       </div>
     </footer>
   );
-};
+}
