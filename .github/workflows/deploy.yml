@@ -1,0 +1,52 @@
+name: Build release candidate
+
+on:
+  push:
+    branches:
+      - feat/bilingual-site
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+      - name: Verify publication files
+        shell: bash
+        run: |
+          for file in index.html robots.txt sitemap.xml \
+            googlec68d488698e6b80e.html pabon-lasso-practice.xlsx \
+            assets/favicon.png assets/drea.jpg
+          do
+            test -s "dist/$file" || { echo "Missing or empty: dist/$file"; exit 1; }
+          done
+          cmp public/sitemap.xml dist/sitemap.xml
+          cmp public/googlec68d488698e6b80e.html dist/googlec68d488698e6b80e.html
+          grep -Fx 'Sitemap: https://ehsan-abedini.github.io/sitemap.xml' dist/robots.txt
+
+      - name: Upload build for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-dist
+          path: dist/
+          if-no-files-found: error
