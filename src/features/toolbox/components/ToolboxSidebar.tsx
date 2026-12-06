@@ -78,8 +78,8 @@ export const ToolboxSidebar: FC = () => {
   return (
     <div className="space-y-6">
       <section
-        aria-label="ابزارهای پژوهشی"
-        className="relative overflow-hidden rounded-3xl border border-indigo-100 bg-gradient-to-br from-white via-indigo-50/70 to-cyan-50/80 p-4 shadow-lg shadow-indigo-950/5 sm:p-5"
+        aria-label={isPersian ? 'ابزارهای پژوهشی' : 'Research tools'}
+        className="relative overflow-hidden rounded-3xl border border-indigo-100 bg-gradient-to-br from-white via-indigo-50/70 to-cyan-50/80 p-4 shadow-lg shadow-indigo-950/5 max-lg:!rounded-2xl max-lg:!bg-none max-lg:!p-3 max-lg:!shadow-none sm:p-5"
       >
         <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-fuchsia-300/20 blur-2xl" />
         <div className="pointer-events-none absolute -bottom-12 -left-8 h-36 w-36 rounded-full bg-cyan-300/20 blur-2xl" />
@@ -87,7 +87,7 @@ export const ToolboxSidebar: FC = () => {
 {/* Header Card with enhanced depth and clear visual hierarchy */}
 <div
   dir="ltr"
-  className="relative mb-5 overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-700 via-violet-600 to-purple-700 p-4 text-white shadow-xl shadow-indigo-950/20 ring-1 ring-white/20"
+  className="relative mb-5 hidden overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-700 via-violet-600 to-purple-700 p-4 text-white shadow-xl shadow-indigo-950/20 ring-1 ring-white/20 lg:block"
 >
   {/* Subtle Ambient Glows */}
   <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10 blur-xl" />
@@ -142,8 +142,12 @@ export const ToolboxSidebar: FC = () => {
 </div>
 
 
+        <h3 className="relative mb-3 flex items-center gap-2 px-1 text-sm font-bold text-indigo-950 lg:hidden">
+          <Cpu aria-hidden="true" size={18} />
+          {isPersian ? 'ابزارهای پژوهشی' : 'Research tools'}
+        </h3>
         {/* List of Gadgets */}
-        <nav aria-label="فهرست ابزارهای پژوهشی" className="relative space-y-2.5">
+        <nav aria-label={isPersian ? 'فهرست ابزارهای پژوهشی' : 'Research tools list'} className="relative space-y-2 lg:space-y-2.5">
           {GADGETS.map((gadget: Gadget, index: number) => {
             const visual = getGadgetVisualMeta(gadget.id);
             const IconComponent = gadget.icon;
@@ -155,19 +159,19 @@ return (
     target="_blank"
     rel="noopener noreferrer"
     dir={isPersian ? 'rtl' : 'ltr'}
-    className={`group relative flex items-center gap-3 overflow-hidden rounded-2xl border p-3 text-right shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 motion-reduce:transform-none motion-reduce:transition-none ${visual.card}`}
+    className={`group relative flex items-center gap-3 overflow-hidden rounded-2xl border p-3 text-right shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 motion-reduce:transform-none motion-reduce:transition-none max-lg:min-h-12 max-lg:gap-2 max-lg:!rounded-xl max-lg:!p-2 ${visual.card}`}
   >
     <span
       aria-hidden="true"
       className={`absolute inset-y-2.5 right-0 w-1 rounded-l-full bg-gradient-to-b ${visual.accent} opacity-0 transition-opacity group-hover:opacity-100`}
     />
 
-    <span className="absolute left-2 top-2 text-[9px] font-bold text-slate-300 transition-colors group-hover:text-indigo-300">
+    <span className="absolute left-2 top-2 hidden text-[9px] font-bold text-slate-300 transition-colors group-hover:text-indigo-300 lg:inline">
       {String(index + 1).padStart(2, '0')}
     </span>
 
     <div
-      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ring-1 transition-all duration-300 group-hover:scale-105 ${visual.iconBox}`}
+      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ring-1 transition-all duration-300 group-hover:scale-105 max-lg:!size-8 max-lg:!rounded-lg ${visual.iconBox}`}
     >
       <IconComponent
         aria-hidden="true"
@@ -191,7 +195,7 @@ return (
 
     <ChevronRight
       aria-hidden="true"
-      className="h-4 w-4 shrink-0 -scale-x-100 text-slate-300 transition-all group-hover:-translate-x-0.5 group-hover:text-indigo-600"
+      className="h-4 w-4 shrink-0 -scale-x-100 text-slate-300 transition-all group-hover:-translate-x-0.5 group-hover:text-indigo-600 max-lg:ltr:!scale-x-100"
     />
   </Link>
 );

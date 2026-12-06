@@ -10,9 +10,11 @@ export interface NavItem {
 interface NavMenuProps {
   items: NavItem[];
   isCondensed?: boolean;
+  mobile?: boolean;
+  onNavigate?: () => void;
 }
 
-export const NavMenu: React.FC<NavMenuProps> = ({ items, isCondensed = false }) => {
+export const NavMenu: React.FC<NavMenuProps> = ({ items, isCondensed = false, mobile = false, onNavigate }) => {
   const { t } = useLanguage();
   const [activeSection, setActiveSection] = useState<string>(items[0]?.id || 'about');
   const idsKey = JSON.stringify(items.map((item) => item.id));
@@ -83,22 +85,25 @@ export const NavMenu: React.FC<NavMenuProps> = ({ items, isCondensed = false }) 
     const targetElement = document.getElementById(id);
     if (!targetElement) return;
 
-    const headerOffset = isCondensed ? 60 : 120;
+    const headerOffset = mobile
+      ? (e.currentTarget.closest('header')?.getBoundingClientRect().bottom ?? 60) + 8
+      : isCondensed ? 60 : 120;
     const elementPosition = targetElement.getBoundingClientRect().top;
     const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
 
     window.scrollTo({
       top: offsetPosition,
-      behavior: 'smooth',
+      behavior: mobile && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
     });
 
     setActiveSection(id);
+    onNavigate?.();
   };
 
   return (
     <nav
       aria-label={t.navigation.label}
-      className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1"
+      className={mobile ? 'grid gap-1' : 'flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1'}
     >
       {items.map((item) => {
         const isActive = activeSection === item.id;
@@ -117,7 +122,7 @@ aria-current={isActive ? 'location' : undefined}
               transition-colors duration-200 ease-in-out
               focus-visible:outline-none focus-visible:ring-2
               focus-visible:ring-inset focus-visible:ring-emerald-700
-              ${isCondensed ? 'px-3 py-1 text-xs rounded-lg' : 'px-4 py-2 text-sm rounded-xl'}
+              ${mobile ? 'min-h-11 !justify-start rounded-xl px-3 py-2 text-sm' : isCondensed ? 'px-3 py-1 text-xs rounded-lg' : 'px-4 py-2 text-sm rounded-xl'}
 ${
   isActive
     ? 'border-emerald-800 bg-emerald-50 text-emerald-900 font-semibold'
