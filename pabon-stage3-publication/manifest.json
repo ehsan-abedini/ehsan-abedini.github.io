@@ -1,0 +1,9 @@
+{
+  "existing": {
+    "src/features/toolbox/pabon-lasso/components/BenchmarkPlot.tsx": "a9a487fb65cbac06158f2abb3b529e8e9d0c000cb8eb22f83b8c74d4a6cb9ee1"
+  },
+  "new": [
+    "src/features/toolbox/pabon-lasso/components/PublicationPlot.tsx",
+    "src/features/toolbox/pabon-lasso/lib/publicationLayout.ts"
+  ]
+}

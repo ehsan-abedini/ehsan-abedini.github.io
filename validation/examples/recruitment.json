@@ -1,0 +1,15 @@
+{
+  "format": "sample-sizer/request",
+  "version": 1,
+  "study": {
+    "version": 1,
+    "method": "recruitment",
+    "inputs": {
+      "required": { "value": 278, "origin": "example" },
+      "response": { "value": 0.8, "origin": "example" },
+      "assurance": { "value": 0.95, "origin": "example" },
+      "capacity": { "value": 1000, "origin": "example" }
+    }
+  },
+  "request": { "version": 1, "engine": "local-analytic/1", "available": 348 }
+}

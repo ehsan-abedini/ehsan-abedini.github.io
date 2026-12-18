@@ -1,0 +1,54 @@
+v24.22.1
+11.19.1
+✔ srs-fpc: adjacent counts, units and conditional assessment (55.388318ms)
+✔ recruitment: adjacent counts, units and conditional assessment (12.028986ms)
+✔ wilson: adjacent counts, units and conditional assessment (7.931182ms)
+✔ rare-union: adjacent counts, units and conditional assessment (9.975797ms)
+✔ latent-correlation: adjacent counts, units and conditional assessment (10.051855ms)
+✔ the demo and both reports distinguish simple division from assurance and suppress inconclusive counts (24.73837ms)
+✔ request fingerprint ignores key order, not provenance or available count (9.613786ms)
+✔ decimal recruitment ceiling does not round away a real fractional invitation (11.834571ms)
+✔ a score tie, a search ceiling and a physical cap do not imply the same decision (8.480788ms)
+✔ at the model lower limit there is no comparison to an inadmissible sample (3.825013ms)
+✔ missing assumptions do not start a calculation or result in a default (1.057341ms)
+✔ invalid, unsupported and conflicting packets are not executed, echoed or substituted (2.198708ms)
+✔ runner rejects duplicate escaped keys, oversized input and malformed UTF-8 without echoing bytes (2624.6038ms)
+✔ numeric grammar and import/export preserve a small nonzero correlation (2.390588ms)
+✔ CASE-028: even a completed documentation checklist supplies no study values (0.457841ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3880.151562
+PASS strict typecheck of runner, core and regression tests
+Excel contract tests passed
+Real XLSX import and round-trip passed
+
+> toolbox@0.0.0 lint
+> eslint .
+
+
+> toolbox@0.0.0 build
+> tsc -b && vite build
+
+vite v8.3.4 building client environment for production...
+transforming...
+✓ 1990 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                       10.05 kB │ gzip:   3.09 kB
+dist/assets/index-BXpXDM6Z.css       109.64 kB │ gzip:  16.91 kB
+dist/assets/studyWord-2xc6rK2e.js    108.81 kB │ gzip:  34.43 kB
+dist/assets/index-PwU8Z0Xk.js        540.56 kB │ gzip: 163.90 kB
+dist/assets/exceljs.min-DSjVGZbT.js  929.39 kB │ gzip: 256.38 kB
+
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 12.81s
+PASS site

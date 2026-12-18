@@ -1,0 +1,17 @@
+{
+  "existing": {
+    "src/features/toolbox/pabon-lasso/components/BenchmarkPlot.tsx": "089a21460489ed1be004d60cd07796417fb57998e5434177f4b71dbafdcad673",
+    "src/features/toolbox/pabon-lasso/components/DataEntryPanel.tsx": "b5d831a2de3e6a4094d4b0ba03be5be4c4e39514aaccdbea21fecf9fbba6100f",
+    "src/features/toolbox/pabon-lasso/components/KpiSummary.tsx": "d8a1d58b9d5ec552d4c6b3c5376b1bd111e6dca1a4b988224a4f473eb4334f2d",
+    "src/features/toolbox/pabon-lasso/components/PabonGuide.tsx": "b6c9a7969dce9f5d8d264944bb6f4c13fdb76d89756600278ef1a24306a6cf67",
+    "src/features/toolbox/pabon-lasso/components/PabonHeader.tsx": "f2f01407f6acb65db8ec8e4d2d8c2e3aac827dc6978990b4dede989ed2a19bc0",
+    "src/features/toolbox/pabon-lasso/components/QuadrantLegend.tsx": "5ba01b3b47d85e46b2fcfbc3a872d1653c995a6843f49ebbce92c7e88df91121",
+    "src/features/toolbox/pabon-lasso/components/RecommendationsPanel.tsx": "eed54831bc2d46b5b5b7aea2e578b4773655cc8e0f6315f8d4ae70910fbb1669",
+    "src/features/toolbox/pabon-lasso/lib/usePabonLanguage.ts": "3b0426fe182d9ec63964a35664882a48a87abb712d26185b6a096eacac4c8dea",
+    "src/features/toolbox/pages/ToolPage.tsx": "6c288365c1706c2094d8d5235307b7b9aaec0080bc509ca2ee4ef8e4cf46a336"
+  },
+  "new": [
+    "src/features/toolbox/pabon-lasso/components/AnalysisLevelPanel.tsx",
+    "src/features/toolbox/pabon-lasso/lib/analysisLevel.ts"
+  ]
+}

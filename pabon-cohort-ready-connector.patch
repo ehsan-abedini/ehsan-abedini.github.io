@@ -1,0 +1,40 @@
+--- a/src/features/toolbox/pages/ToolPage.tsx
++++ b/src/features/toolbox/pages/ToolPage.tsx
+@@ -194,4 +194,5 @@
+   const [rawProject, setRawProject] = useState(false);
+   const [scopeConfirmed, setScopeConfirmed] = useState(false);
++  const [excelCohortsReady, setExcelCohortsReady] = useState(false);
+   const [entryMethod, setEntryMethod] = useState<'manual' | 'excel' | null>(null);
+   const [dataTouched, setDataTouched] = useState(false);
+@@ -346,5 +347,5 @@
+             <li key={index} aria-current={currentStep === index ? 'step' : undefined} className="relative min-w-0 ps-11 lg:ps-0">
+               {index < steps.length - 1 && (
+-                <span aria-hidden="true" className={`absolute start-4 top-8 h-[calc(100%-1rem)] border-s-2 lg:start-8 lg:top-4 lg:h-0 lg:w-[calc(100%-1rem)] lg:border-s-0 lg:border-t-2 ${index < activeStep ? progressColor : index === 0 && scopeConfirmed && !methodStarted ? 'border-emerald-600 dark:border-emerald-400' : 'border-[var(--color-line)]'}`} />
++                <span aria-hidden="true" className={`absolute start-4 top-8 h-[calc(100%-1rem)] border-s-2 lg:start-8 lg:top-4 lg:h-0 lg:w-[calc(100%-1rem)] lg:border-s-0 lg:border-t-2 ${index < activeStep ? progressColor : ((index === 0 && scopeConfirmed && !methodStarted) || (index === 1 && methodStarted && entryMethod === 'excel' && excelCohortsReady && !hasData)) ? 'border-emerald-600 dark:border-emerald-400' : 'border-[var(--color-line)]'}`} />
+               )}
+               <span aria-hidden="true" className={`absolute start-0 top-0 inline-flex h-8 w-8 items-center justify-center rounded-full border text-sm font-bold lg:relative ${index <= activeStep
+@@ -420,4 +421,5 @@
+             session={{ version: 1, wards, periodDays, analysisLevel, dataOrigin }}
+             locked={dirty || saveStatus !== 'idle'}
++            onCohortsReadyChange={setExcelCohortsReady}
+             startRaw={() => {
+               setDataTouched(true);
+--- a/src/features/toolbox/pabon-lasso/components/ExcelPanel.tsx
++++ b/src/features/toolbox/pabon-lasso/components/ExcelPanel.tsx
+@@ -21,5 +21,5 @@
+ export type RawSource = { file: string; sheet: string; group: string };
+ type RawSelection = { wards: Session['wards']; days?: number; source: RawSource };
+-export default function ExcelPanel({ fa, session, locked, apply, startRaw, updateRaw }: { fa: boolean; session: Session; locked: boolean; apply: (session: Session) => boolean; startRaw: () => void; updateRaw: (selection: RawSelection | null) => void }) {
++export default function ExcelPanel({ fa, session, locked, apply, startRaw, updateRaw, onCohortsReadyChange }: { fa: boolean; session: Session; locked: boolean; apply: (session: Session) => boolean; startRaw: () => void; updateRaw: (selection: RawSelection | null) => void; onCohortsReadyChange?: (ready: boolean) => void }) {
+   const t = (persian: string, english: string) => fa ? persian : english;
+   const labels = [t('نام واحد', 'Unit'), t('میانگین تعداد تخت فعال', 'Average active beds'), t('تخت‌روز اشغالی', 'Occupied bed-days'), t('ترخیص', 'Discharges')];
+@@ -52,4 +52,9 @@
+   const visibleSheets = book?.worksheets.filter(sheet => !practice || (calendar && practiceSheets[calendar].some(name => name === sheet.name))) ?? [];
+   const groups = grouped?.status === 'preview' ? grouped.groups : [];
++  const cohortsReady = !busy && groups.length > 0;
++  useEffect(() => {
++    onCohortsReadyChange?.(cohortsReady);
++    return () => onCohortsReadyChange?.(false);
++  }, [cohortsReady, onCohortsReadyChange]);
+   const selected = groups.length === 1 ? groups[0] : groups[groupIndex];
+   const preview = useMemo(() => book && !research ? previewActivity(rows, columns, header, session.periodDays) : undefined, [book, research, rows, columns, header, session.periodDays]);

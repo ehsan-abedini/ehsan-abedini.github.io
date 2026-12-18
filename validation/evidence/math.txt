@@ -1,0 +1,62 @@
+3.11.16 1.26.4 1.13.1
+srs-fpc 278 previous / attained: 0.05009156671713288 0.049966801731620894
+recruitment 363 previous / attained: 0.9419886275595655 0.9525914717620984
+P(at least 278 | 348): 0.5532184511136733
+recruitment 74 previous / attained: 0.949207450573089 0.9512391525501654
+recruitment 105 previous / attained: 0.9888717966830827 0.9929272943653944
+recruitment 25441 previous / attained: 0.9899982157933246 0.9900030841345888
+recruitment 999 previous / attained: 0.9330465217974757 0.9687147237805317
+recruitment 68310 previous / attained: 0.9798098280842392 0.9801294161837002
+recruitment 73 previous / attained: 0 1
+wilson 597 previous / attained: 0.0800257681208191 0.07995903418704606
+rare-union 615 previous / attained: 0.9498557979640723 0.9503572399844316
+occupancy 611 independent / lower bound / union: 0.9495453017774274 0.9488923025938887 0.9483208763113974
+occupancy 612 independent / lower bound / union: 0.9500378495607504 0.9493977014049755 0.9488376675482834
+occupancy 613 independent / lower bound / union: 0.9505257076881951 0.9498981590721041 0.9493492908728005
+occupancy 614 independent / lower bound / union: 0.95100891845644 0.9503937227713177 0.9498557979640725
+occupancy 615 independent / lower bound / union: 0.9514875238278889 0.9508844392509659 0.9503572399844318
+Exchangeable triples: same p and ICC, empty probabilities: 0.97327 0.97218
+F0, continuous root, power at 783: 0.010050335853501124 781.9550470486994 0.8005241420837309
+latent-correlation 782 previous / attained: 0.7995199232461626 0.8000225723789256
+latent-correlation 235 previous / attained: 0.8988334801947454 0.9002867781462973
+latent-correlation 1944 previous / attained: 0.9499310676847246 0.9500184273737706
+mean-z 246 previous / attained: 1.5026100695598517 1.499552873982683
+cluster-mean 24 previous / attained: 1.531326248749974 1.4990841904663181
+indirect-delta 429 previous / attained: 0.050018843324723 0.04996051229225562
+agreement 282 previous / attained: 1.0002763495064864 0.9984970717527543
+two-means 99 previous / attained: 0.7995568714356525 0.8035274844561183
+paired-z 65 previous / attained: 0.7995568714356525 0.8056092938581381
+pearson-r 85 previous / attained: 0.7955174261087995 0.8003462498997727
+logrank 258 previous / attained: 0.7998943024149163 0.8014155304787584
+sem-exact 243 previous / attained: 0.7985386720747681 0.8008582413847225
+calibration-oe 2225 previous / attained: 0.2000113286727263 0.19996614463613593
+test_corrected_unequal_sizes (__main__.Hemming.test_corrected_unequal_sizes) ... ok
+test_prose_discrepancy (__main__.Hemming.test_prose_discrepancy) ... ok
+test_table_1 (__main__.Hemming.test_table_1) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.007s
+
+OK
+ICC=.005: nI=515 -> m=29.407460545 -> 30
+ICC=.005: nI=519 -> m=29.669922436 -> 30
+pooled-null sensitivity only: power=0.8 nI=387.338516699
+pooled-null sensitivity only: power=0.9 nI=518.037169300
+power=0.8 ICC=0.005 delta=0.1: nI=384.595106983 m=21.168977903 -> 22, nC=440 per arm
+power=0.9 ICC=0.005 delta=0.1: nI=514.863730011 m=29.398529737 -> 30, nC=600 per arm
+power=0.8 ICC=0.07 delta=0.12: nI=266.861910968 m=188.063899140 -> 189, nC=3780 per arm
+  limiting delta=0.115990536; 10 pp infeasible
+power=0.9 ICC=0.07 delta=0.14: nI=261.827827715 m=145.629365020 -> 146, nC=2920 per arm
+  limiting delta=0.134080262; 10 pp infeasible
+test_critical_value_is_part_of_the_contract (__main__.ObservedExpected.test_critical_value_is_part_of_the_contract) ... ok
+test_oracle_rejects_nonpositive_ratio (__main__.ObservedExpected.test_oracle_rejects_nonpositive_ratio) ... ok
+test_source_grid_vs_full_width (__main__.ObservedExpected.test_source_grid_vs_full_width) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.003s
+
+OK
+O/E=1: source n1=905, boundary=906; width at source, boundary-1, boundary: 1.000037121074 1.000037121074 0.999443136180
+O/E=0.8: source n1=2219, boundary=2225; width at source, boundary-1, boundary: 0.200237709185 0.200011328673 0.199966144636
+O/E=1.25: source n1=5407, boundary=5414; width at source, boundary-1, boundary: 0.200125252019 0.200014071409 0.199995559316
+PASS math

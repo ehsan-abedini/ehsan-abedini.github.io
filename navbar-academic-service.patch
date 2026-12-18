@@ -1,0 +1,20 @@
+--- a/src/i18n/translations.ts
++++ b/src/i18n/translations.ts
+@@ -48,7 +48,7 @@
+       about: 'About',
+       research: 'Research',
+       publications: 'Publications',
+-      editorial: 'Editorial Work',
++      editorial: 'Academic Service',
+       profiles: 'Profiles',
+       contact: 'Contact',
+     },
+@@ -89,7 +89,7 @@
+       about: 'درباره من',
+       research: 'پژوهش',
+       publications: 'مقالات',
+-      editorial: 'فعالیت‌های تحریریه',
++      editorial: 'خدمات علمی',
+       profiles: 'پروفایل‌ها',
+       contact: 'تماس',
+     },
