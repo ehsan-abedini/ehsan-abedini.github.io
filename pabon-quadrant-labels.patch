@@ -1,0 +1,49 @@
+diff --git a/src/features/toolbox/pabon-lasso/components/BenchmarkPlot.tsx b/src/features/toolbox/pabon-lasso/components/BenchmarkPlot.tsx
+--- a/src/features/toolbox/pabon-lasso/components/BenchmarkPlot.tsx
++++ b/src/features/toolbox/pabon-lasso/components/BenchmarkPlot.tsx
+@@ -21,2 +21,9 @@
+  const mx = x(cutoffs.borMean), my = y(cutoffs.btoMean);
++ const [left, top, right, bottom] = [m.left, m.top, width - m.right, height - m.bottom];
++ const quadrantLabels = [
++   { label: 'Q₁', x1: left, x2: mx, y1: my, y2: bottom },
++   { label: 'Q₂', x1: mx, x2: right, y1: my, y2: bottom },
++   { label: 'Q₃', x1: left, x2: mx, y1: top, y2: my },
++   { label: 'Q₄', x1: mx, x2: right, y1: top, y2: my },
++ ];
+  const selected = wards.find(w => w.id === activeId);
+@@ -46,2 +53,10 @@
+  <line x1={mx} x2={mx} y1={m.top} y2={height-m.bottom} stroke="#f43f5e" strokeDasharray="5 5"/><line x1={m.left} x2={width-m.right} y1={my} y2={my} stroke="#f43f5e" strokeDasharray="5 5"/>
++ <g pointerEvents="none" aria-hidden="true">
++   {quadrantLabels.map(({ label, x1, x2, y1, y2 }) => {
++     const fontSize = Math.min(15, (x2 - x1) / 1.8, (y2 - y1) * 0.7);
++     if (fontSize < 7) return null;
++     return <text key={label} x={(x1 + x2) / 2} y={(y1 + y2) / 2}
++       textAnchor="middle" dominantBaseline="central" direction="ltr" fontSize={fontSize} fontWeight="700" fill="currentColor" opacity={0.7}>{label}</text>;
++   })}
++ </g>
+  <text x={mx+4} y={m.top+12} fontSize={10} fill="#f43f5e">{fixedReference ? t('مرجع BOR', 'Reference BOR') : t('میانگین BOR', 'Mean BOR')}: {fmt(cutoffs.borMean)}%</text><text x={width-m.right-4} y={my-6} textAnchor="end" fontSize={10} fill="#f43f5e">{fixedReference ? t('مرجع BTO', 'Reference BTO') : t('میانگین BTO', 'Mean BTO')}: {fmt(cutoffs.btoMean)}</text>
+diff --git a/src/features/toolbox/pabon-lasso/components/PublicationPlot.tsx b/src/features/toolbox/pabon-lasso/components/PublicationPlot.tsx
+--- a/src/features/toolbox/pabon-lasso/components/PublicationPlot.tsx
++++ b/src/features/toolbox/pabon-lasso/components/PublicationPlot.tsx
+@@ -17,2 +17,10 @@
+  const y = (v: number) => 530 - v / maxY * 380;
++ const mx = x(cutoffs.borMean), my = y(cutoffs.btoMean);
++ const [left, top, right, bottom] = [80, 150, 640, 530];
++ const quadrantLabels = [
++   { label: 'Q₁', x1: left, x2: mx, y1: my, y2: bottom },
++   { label: 'Q₂', x1: mx, x2: right, y1: my, y2: bottom },
++   { label: 'Q₃', x1: left, x2: mx, y1: top, y2: my },
++   { label: 'Q₄', x1: mx, x2: right, y1: top, y2: my },
++ ];
+  // Connected visual clusters: screen distance, never a statistical similarity rule.
+@@ -75,2 +83,10 @@
+  <path d={`M ${x(cutoffs.borMean)} 150 V 530 M 80 ${y(cutoffs.btoMean)} H 640`} fill="none" stroke="#555" strokeDasharray="6 4"/>
++ <g pointerEvents="none" aria-hidden="true">
++   {quadrantLabels.map(({ label, x1, x2, y1, y2 }) => {
++     const fontSize = Math.min(15, (x2 - x1) / 1.8, (y2 - y1) * 0.7);
++     if (fontSize < 7) return null;
++     return <text key={label} x={(x1 + x2) / 2} y={(y1 + y2) / 2}
++       textAnchor="middle" dominantBaseline="central" direction="ltr" fontSize={fontSize} fontWeight="700" fill="#475569" opacity={0.7}>{label}</text>;
++   })}
++ </g>
+  <text x="360" y="580" textAnchor="middle">BOR (%)</text><text transform="translate(25,340) rotate(-90)" textAnchor="middle">BTO</text>

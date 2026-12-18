@@ -1,0 +1,12 @@
+7:57:06 PM [vite] (client) [optimizer] scanning dependencies...
+7:57:08 PM [vite] (client) [optimizer] bundling dependencies...
+dev first route through visible heading: 18659 ms
+PASS planner: 16 steps, discovery, derived invitations, JSON round-trip, rejected and matching replay, scenario, stale results, CASE-028 stop
+PASS browser DOCX: proposal / methods / verification in fa and en; checked run values, privacy default, text opt-in, hashes in appendix
+PASS workspace: bilingual UI, five criteria, reports, replay, imports, edit race, overall-fit guidance, CASE-028, storage and request checks
+PASS loopback preview: no external HTTP requests observed or remote font hints
+PASS 153.0.8010.12 dev practice / analysis / reload / bilingual routes / return
+PASS no Sample Sizer engine or workspace markers in 3 production scripts
+production first route through visible heading: 2145 ms
+PASS 153.0.8010.12 production practice / analysis / reload / bilingual routes / return
+PASS browser

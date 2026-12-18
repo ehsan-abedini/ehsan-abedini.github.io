@@ -1,0 +1,32 @@
+--- a/src/features/toolbox/pabon-lasso/lib/studyWord.ts
++++ b/src/features/toolbox/pabon-lasso/lib/studyWord.ts
+@@ -15,14 +15,18 @@
+   const windowLabel = (value: string) => fa && value.trim().toLowerCase() === 'annual' ? 'سالانه' : value;
+   const period = (g: Group) => g.period ? `${n(g.period.year)} · ${windowLabel(g.period.window)}` : t('دورهٔ فعال', 'Active period');
+   const latinIdentifier = (s: string) => /[A-Za-z0-9]/.test(s) && /^[\x20-\x7e]+$/.test(s);
+-  const p = (s: string, size = 21, bold = false, num = false, ltr = false) => `<w:p><w:pPr>${bold ? '<w:keepNext/>' : ''}${fa ? (ltr ? '<w:bidi w:val="0"/>' : '<w:bidi/>') : ''}<w:spacing w:after="80"/>${fa && ltr ? '<w:jc w:val="right"/>' : ''}</w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>${bold ? '<w:b/><w:bCs/>' : ''}<w:sz w:val="${size}"/><w:szCs w:val="${size}"/>${fa && ltr ? '<w:rtl w:val="0"/>' : fa && !num ? '<w:rtl/>' : ''}<w:lang w:val="${fa && !ltr ? 'fa-IR' : 'en-US'}" w:bidi="${fa && !ltr ? 'fa-IR' : 'en-US'}"/></w:rPr><w:t xml:space="preserve">${xml(s)}</w:t></w:r></w:p>`;
++  const run = (s: string, size: number, bold: boolean, num: boolean, ltr: boolean) => `<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>${bold ? '<w:b/><w:bCs/>' : ''}<w:sz w:val="${size}"/><w:szCs w:val="${size}"/>${fa && ltr ? '<w:rtl w:val="0"/>' : fa && !num ? '<w:rtl/>' : ''}<w:lang w:val="${fa && !ltr ? 'fa-IR' : 'en-US'}" w:bidi="${fa && !ltr ? 'fa-IR' : 'en-US'}"/></w:rPr><w:t xml:space="preserve">${xml(s)}</w:t></w:r>`;
++  const p = (s: string, size = 21, bold = false, num = false, ltr = false, options?: { keepWithTable?: boolean; ltrTail?: string }) => `<w:p><w:pPr>${bold || options?.keepWithTable ? '<w:keepNext/>' : ''}${options?.keepWithTable ? '<w:keepLines/>' : ''}${fa ? (ltr ? '<w:bidi w:val="0"/>' : '<w:bidi/>') : ''}<w:spacing w:after="80"/>${fa && ltr ? '<w:jc w:val="right"/>' : ''}</w:pPr>${run(s, size, bold, num, ltr)}${options?.ltrTail === undefined ? '' : run(`\u200e${options.ltrTail}\u200e`, size, bold, false, true)}</w:p>`;
+   const table = (head: string[], rows: string[][], identifierColumn = -1) => `<w:tbl><w:tblPr>${fa ? '<w:bidiVisual/>' : ''}<w:tblW w:w="5000" w:type="pct"/><w:tblBorders><w:top w:val="single"/><w:bottom w:val="single"/><w:insideH w:val="single" w:color="D8E0E7"/></w:tblBorders></w:tblPr><w:tblGrid>${head.map(() => `<w:gridCol w:w="${Math.floor(14000 / head.length)}"/>`).join('')}</w:tblGrid>${[head, ...rows].map((row, i) => `<w:tr><w:trPr><w:cantSplit/>${i ? '' : '<w:tblHeader/>'}</w:trPr>${row.map((s, col) => `<w:tc>${i ? '' : '<w:tcPr><w:shd w:fill="EAF2F5"/></w:tcPr>'}${p(s, 19, !i, /^Q[₁₂₃₄]$/.test(s), i > 0 && col === identifierColumn && latinIdentifier(s))}</w:tc>`).join('')}</w:tr>`).join('')}</w:tbl>`;
+   const zip = new JSZip();
+   const files: string[] = [];
+   const parts: string[] = [p(t('گزارش تحلیل پابون–لاسو', 'Pabon–Lasso analysis report'), 36, true),
+     p(`${t('دامنه', 'Scope')}: ${all ? t('همهٔ گروه‌های معتبرِ برگهٔ فعال', 'All valid cohorts on the active worksheet') : t('گروه فعال', 'Active cohort')} · ${input.wardLevel ? t('بخش', 'Ward') : t('بیمارستان', 'Hospital')}`)];
+   if (input.sample) parts.push(p(t('دادهٔ آموزشی؛ برای گزارش پژوهشی استفاده نشود.', 'Educational sample; not for research reporting.'), 24, true));
+-  if (input.source) parts.push(p(`${t('منبع', 'Source')}: ${input.source.file} / ${input.source.sheet}`));
++  if (input.source) {
++    const source = `${input.source.file} / ${input.source.sheet}`;
++    parts.push(fa ? p('منبع: ', 21, false, false, false, { ltrTail: source }) : p(`Source: ${source}`));
++  }
+   parts.push(p(t('روش و حدود تفسیر', 'Methods and interpretation'), 26, true), p(t('مرزها میانگین حسابی اشغال و گردش تخت در همان گروه–دوره، با گردکردن ابزار است؛ مقدار برابر مرز در سمت بالا قرار می‌گیرد. گروه تک‌واحدی مرجع و ربع ندارد. انحراف معیار نمونه‌ای است (مخرج n−1). درصد ربع‌ها از تعداد واحدهای طبقه‌بندی‌شده محاسبه می‌شود. طول اقامت برآوردی از تقسیم تخت‌روز اشغالی بر تعداد خروج‌ها به دست می‌آید. تغییر ربع تغییر جایگاه نسبی است، نه اثبات بهبود یا افت کارایی.', 'Cutoffs are the rounded within-cohort arithmetic means of occupancy and turnover; ties are high. Single-unit cohorts have no cutoffs or quadrant. SD is sample SD (n−1). Quadrant percentages use classified units as the denominator. Estimated stay is occupied bed-days divided by discharges. Quadrant changes are relative positions, not evidence of improved or reduced efficiency.')));
+   for (const series of reportSeries(input, all)) {
+     const first = series[0];
+@@ -56,7 +60,7 @@
+     }
+     if (series.length < 2) continue;
+     const units = [...new Set(series.flatMap(g => [...g.byUnit.keys()]))];
+-    parts.push(p(t('مسیر ربع واحدها در دوره‌های گزارش‌شده', 'Unit quadrant trajectories across reported periods'), 24, true), p(t('تطبیق با شناسه یا نام ثابت ستون واحد انجام می‌شود؛ تغییر نام یا تغییر ماهیت واحد از روی این داده‌ها قابل‌تشخیص نیست. تغییر ترکیب همتایان نیز ممکن است مرزها را جابه‌جا کند.', 'Matching uses the stable identifier or name in the Unit column; renames and changes to unit identity cannot be inferred. Changes in peer composition can shift the cutoffs.')));
++    parts.push(p(t('مسیر ربع واحدها در دوره‌های گزارش‌شده', 'Unit quadrant trajectories across reported periods'), 24, true), p(t('تطبیق با شناسه یا نام ثابت ستون واحد انجام می‌شود؛ تغییر نام یا تغییر ماهیت واحد از روی این داده‌ها قابل‌تشخیص نیست. تغییر ترکیب همتایان نیز ممکن است مرزها را جابه‌جا کند.', 'Matching uses the stable identifier or name in the Unit column; renames and changes to unit identity cannot be inferred. Changes in peer composition can shift the cutoffs.'), 21, false, false, false, fa ? { keepWithTable: true } : undefined));
+     for (let j = 0; j < series.length; j += 6) {
+       const chunk = series.slice(j, j + 6);
+       parts.push(table([t('شناسهٔ واحد', 'Unit identifier'), ...chunk.map(period)], units.map(id => [id, ...chunk.map(g => {

@@ -40,7 +40,7 @@ export const TOOL_LIFECYCLE = {
   },
 
   'sample-sizer': {
-    stage: 'planned',
+    stage: 'in-development',
     interfaceLanguages: [],
     validation: 'pending',
   },

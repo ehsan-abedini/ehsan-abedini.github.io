@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import {
   Link,
   Navigate,
@@ -14,6 +15,11 @@ import { LanguageProvider } from '../i18n/LanguageProvider';
 import { useLanguage } from '../i18n/useLanguage';
 import { LANGUAGES } from '../i18n/types';
 import type { Language } from '../i18n/types';
+
+// No operational route or computation bundle in a public build until release review.
+const SizerPreview = import.meta.env.DEV
+  ? lazy(() => import('../features/toolbox/sample-sizer/SampleSizerWorkspace'))
+  : null;
 
 function LanguageLayout({ language }: { language: Language }) {
   return (
@@ -96,6 +102,13 @@ export default function AppRouter() {
         >
           <Route index element={<App />} />
 
+          {SizerPreview && (
+            <Route path="research-tools/sample-sizer" element={
+              <Suspense fallback={<p role="status">{language === 'fa' ? 'در حال بارگذاری…' : 'Loading…'}</p>}>
+                <SizerPreview />
+              </Suspense>
+            } />
+          )}
           <Route
             path="research-tools/:toolId"
             element={<ToolPage />}

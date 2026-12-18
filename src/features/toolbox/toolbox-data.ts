@@ -51,16 +51,16 @@ export const GADGETS = [
     titleFa: 'محاسبه‌گر حجم نمونه پرسشنامه و مدل‌یابی معادلات ساختاری',
     categoryEn: 'Psychometrics & SEM',
     categoryFa: 'سنجش و معادلات ساختاری',
-    purposeEn: 'Determine minimum required sample size for complex SEM and factor analysis.',
-    purposeFa: 'تعیین حداقل حجم نمونه مورد نیاز برای مدل‌های پیچیده SEM و تحلیل عاملی.',
+    purposeEn: 'Plan sample size or assess an available sample for surveys, questionnaire studies, CFA and SEM.',
+    purposeFa: 'برنامه‌ریزی حجم نمونه یا بررسی نمونهٔ موجود برای پیمایش، مطالعات پرسشنامه‌ای، تحلیل عاملی تأییدی و مدل‌یابی معادلات ساختاری.',
     theoryEn:
-      'Gamma exponential and 10-cases-per-parameter rules combined with structural complexity adjustment.',
+      'Match precision, power or estimation criteria to the research question, measurement model and sampling design.',
     theoryFa:
-      'قوانین گاما و نسبت ۱۰ به ۱ پارامتر به همراه تعدیل پیچیدگی ساختاری.',
+      'انتخاب معیار دقت، توان یا کیفیت برآورد متناسب با پرسش پژوهش، مدل اندازه‌گیری و طرح نمونه‌گیری.',
     deliverableEn:
-      'Power curves, recommended N ranges, and attrition-adjusted recruitment targets.',
+      'Planned outputs: design comparisons, recruitment scenarios and reproducible reports with assumptions and limitations.',
     deliverableFa:
-      'منحنی‌های توان آماری، دامنه پیشنهادی N و اهداف نمونه‌گیری تعدیل‌شده.',
+      'خروجی‌های پیش‌بینی‌شده: مقایسهٔ طرح‌ها، سناریوهای جذب و گزارش‌های بازتولیدپذیر همراه با مفروضات و محدودیت‌ها.',
     icon: Layers,
   },
   {

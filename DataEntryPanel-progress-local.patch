@@ -1,0 +1,23 @@
+--- a/src/features/toolbox/pabon-lasso/components/DataEntryPanel.tsx
++++ b/src/features/toolbox/pabon-lasso/components/DataEntryPanel.tsx
+@@ -15,3 +15,4 @@
+   excel?: (onApplied: () => void) => ReactNode;
+-  onChange: (wards: WardRecord[], origin?: DataOrigin) => void;
++  onEntryMethodSelect?: (method: 'manual' | 'excel') => void;
++  onChange: (wards: WardRecord[], origin?: DataOrigin, reason?: 'period') => void;
+   dataOrigin: DataOrigin;
+@@ -55,3 +56,3 @@
+ 
+-export default function DataEntryPanel({ wards, onChange, dataOrigin, periodDays, onPeriodDaysChange, excel, showSample = true }: DataEntryPanelProps) {
++export default function DataEntryPanel({ wards, onChange, dataOrigin, periodDays, onPeriodDaysChange, excel, showSample = true, onEntryMethodSelect }: DataEntryPanelProps) {
+   const { language, isPersian, analysisLevel, dir, text: t, message } = usePabonLanguage();
+@@ -188,3 +189,3 @@
+     }
+-    onPeriodDaysChange(days); onChange(recalculated); setError(null);
++    onPeriodDaysChange(days); onChange(recalculated, undefined, 'period'); setError(null);
+   };
+@@ -202,3 +203,3 @@
+           const Icon = value === 'manual' ? Pencil : FileSpreadsheet;
+-          return <button key={value} type="button" aria-pressed={source === value} onClick={() => setSource(value)} className={`flex items-center gap-3 rounded-xl border p-3 text-start transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 ${source === value ? 'border-emerald-600 bg-emerald-50 text-emerald-950 dark:bg-emerald-950 dark:text-emerald-100' : 'border-transparent hover:border-[var(--color-line)]'}`}>
++          return <button key={value} type="button" aria-pressed={source === value} onClick={() => { setSource(value); onEntryMethodSelect?.(value); }} className={`flex items-center gap-3 rounded-xl border p-3 text-start transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 ${source === value ? 'border-emerald-600 bg-emerald-50 text-emerald-950 dark:bg-emerald-950 dark:text-emerald-100' : 'border-transparent hover:border-[var(--color-line)]'}`}>
+             <Icon size={20} className="shrink-0" aria-hidden="true" /><span><strong className="block text-sm">{value === 'manual' ? t('ورود دستی', 'Manual entry') : t('ورود از Excel', 'Import from Excel')}</strong><span className="block text-xs leading-6">{value === 'manual' ? t('تکمیل فرم', 'Fill in the form') : t('انتخاب فایل و بررسی ردیف‌ها', 'Choose a file and review its rows')}</span></span>

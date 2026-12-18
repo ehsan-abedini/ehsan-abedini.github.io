@@ -1,0 +1,18 @@
+diff --git a/src/features/toolbox/pabon-lasso/components/ExcelPanel.tsx b/src/features/toolbox/pabon-lasso/components/ExcelPanel.tsx
+--- a/src/features/toolbox/pabon-lasso/components/ExcelPanel.tsx
++++ b/src/features/toolbox/pabon-lasso/components/ExcelPanel.tsx
+@@ -175,8 +175,9 @@
+       </details>
+-      <dialog ref={closeDialog} onClose={() => { pendingFile.current = null; }} aria-labelledby={`${workflowName}-close-title`} className="m-auto w-[min(92vw,32rem)] rounded-2xl border bg-white p-6 text-slate-900 backdrop:bg-slate-950/50 dark:bg-slate-900 dark:text-slate-100">
+-        <h3 id={`${workflowName}-close-title`} className="mb-4 font-bold">{t('پایان تحلیل فعلی', 'Close current analysis')}</h3>
+-        <form method="dialog" className="flex flex-wrap gap-2">
++      <dialog ref={closeDialog} onClose={() => { pendingFile.current = null; }} aria-labelledby={`${workflowName}-close-title`} aria-describedby={`${workflowName}-close-description`} className="m-auto w-[min(92vw,38rem)] rounded-2xl border border-[var(--color-line)] bg-white p-5 text-start text-slate-900 shadow-xl backdrop:bg-slate-950/50 sm:p-6 dark:bg-slate-900 dark:text-slate-100">
++        <h3 id={`${workflowName}-close-title`} className="text-base font-bold">{t('تحلیل فعلی بسته شود؟', 'Close the current analysis?')}</h3>
++        <p id={`${workflowName}-close-description`} className={`mt-2 ${muted}`}>{t('پیش از باز کردن فایل اکسل جدید، تحلیل فعلی را ذخیره کنید. اگر بدون ذخیره ادامه دهید، تغییرات ذخیره‌نشده از دست می‌روند.', 'Save your current analysis before opening a new Excel file. If you continue without saving, unsaved changes will be lost.')}</p>
++        <form method="dialog" className="mt-5 grid gap-2 border-t border-[var(--color-line)] pt-4 sm:flex sm:items-center">
++          <button type="submit" autoFocus className={secondary}>{t('انصراف', 'Cancel')}</button>
++          <button type="button" className={`${button} border-rose-200 text-rose-700 hover:bg-rose-50 sm:ms-auto dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/50`} onClick={() => finishPrevious(false)}>{t('بستن بدون ذخیره', 'Close without saving')}</button>
+           <button type="button" className={primary} onClick={() => finishPrevious(true)}>{t('ذخیره در رایانه', 'Save to computer')}</button>
+-          <button type="button" className={secondary} onClick={() => finishPrevious(false)}>{t('پایان بدون ذخیره', 'Close without saving')}</button>
+-          <button autoFocus className={secondary}>{t('انصراف از شروع تحلیل جدید', 'Cancel starting a new analysis')}</button>
+         </form>

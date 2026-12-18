@@ -1,0 +1,34 @@
+--- a/src/features/toolbox/pages/ToolPage.tsx
++++ b/src/features/toolbox/pages/ToolPage.tsx
+@@ -382,8 +382,6 @@
+           dataOrigin={dataOrigin}
+           legacySession={initialSession.analysisLevel === undefined}
++          onConfirmCurrent={scopeConfirmed ? undefined : () => setScopeConfirmed(true)}
+         />
+-        {!scopeConfirmed && <button type="button" className="rounded-lg border px-3 py-2 text-sm font-semibold" onClick={() => setScopeConfirmed(true)}>
+-          {text('تأیید سطح فعلی تحلیل', 'Confirm current analysis level')}
+-        </button>}
+ 
+         {(saveStatus === 'conflict' || saveStatus === 'error') && (
+--- a/src/features/toolbox/pabon-lasso/components/AnalysisLevelPanel.tsx
++++ b/src/features/toolbox/pabon-lasso/components/AnalysisLevelPanel.tsx
+@@ -10,7 +10,8 @@
+   dataOrigin: DataOrigin;
+   legacySession: boolean;
++  onConfirmCurrent?: () => void;
+ }
+ 
+-export default function AnalysisLevelPanel({ value, onChange, rowCount, dataOrigin, legacySession }: Props) {
++export default function AnalysisLevelPanel({ value, onChange, rowCount, dataOrigin, legacySession, onConfirmCurrent }: Props) {
+   const { text: t, language, dir } = usePabonLanguage();
+   const dialog = useRef<HTMLDialogElement>(null);
+@@ -38,4 +39,9 @@
+     </div>
+     <p className="text-sm font-semibold">{t('سطح فعلی:', 'Current level:')} {value === 'hospital' ? t('بیمارستان — هر ردیف یک بیمارستان', 'Hospital — one hospital per row') : t('بخش بیمارستانی — هر ردیف یک بخش', 'Hospital ward — one ward per row')}</p>
++    {onConfirmCurrent && <div className="flex justify-start">
++      <button type="button" onClick={onConfirmCurrent} className="rounded-xl border border-emerald-700 px-4 py-2.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-emerald-400 dark:text-emerald-300 dark:hover:bg-emerald-950">
++        {t('تأیید سطح فعلی تحلیل', 'Confirm current analysis level')}
++      </button>
++    </div>}
+     {sampleBased && <p className="rounded-lg bg-amber-50 p-3 text-sm leading-7 text-amber-950 dark:bg-amber-950 dark:text-amber-100">{t('نمونهٔ آموزشی موجود در سطح بخش بیمارستانی است. برای تحلیل بیمارستان‌ها، ابتدا همهٔ ردیف‌های نمونه را پاک کنید، سطح بیمارستان را انتخاب و داده‌های خود را وارد کنید. بارگذاری مجدد نمونه، سطح را به بخش بیمارستانی برمی‌گرداند.', 'The supplied educational sample represents hospital wards. To analyze hospitals, clear all sample rows, select Hospital, then enter your data. Loading the sample again resets the level to Hospital ward.')}</p>}
+     {legacySession && <p className="text-xs leading-6 text-slate-600 dark:text-slate-400">{t('این جلسه بدون سطح تحلیل ثبت‌شده بازیابی شد؛ برای سازگاری، بخش بیمارستانی به‌عنوان پیش‌فرض اولیه انتخاب شد. سطح مناسب داده‌ها را بررسی کنید.', 'This session was restored without a recorded analysis level; Hospital ward was selected as the initial compatibility default. Check the appropriate level for your data.')}</p>}

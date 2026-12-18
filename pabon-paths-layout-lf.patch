@@ -1,0 +1,393 @@
+diff --git a/src/features/toolbox/pabon-lasso/components/BenchmarkPlot.tsx b/src/features/toolbox/pabon-lasso/components/BenchmarkPlot.tsx
+index c78c402..6dbb759 100644
+--- a/src/features/toolbox/pabon-lasso/components/BenchmarkPlot.tsx
++++ b/src/features/toolbox/pabon-lasso/components/BenchmarkPlot.tsx
+@@ -5,8 +5,8 @@ import type { ClassifiedWard, QuadrantCutoffs } from '../types';
+ import { fmt } from '../lib/format';
+ import { quadrantCopy } from '../lib/quadrantCopy';
+ import { usePabonLanguage } from '../lib/usePabonLanguage';
+-interface BenchmarkPlotProps { wards: ClassifiedWard[]; cutoffs: QuadrantCutoffs; periodDays: number; dataOrigin: DataOrigin }
+-export default function BenchmarkPlot({ wards, cutoffs, periodDays, dataOrigin }: BenchmarkPlotProps) {
++interface BenchmarkPlotProps { wards: ClassifiedWard[]; cutoffs: QuadrantCutoffs; periodDays: number; dataOrigin: DataOrigin; fixedReference?: boolean; showPublication?: boolean }
++export default function BenchmarkPlot({ wards, cutoffs, periodDays, dataOrigin, fixedReference = false, showPublication = true }: BenchmarkPlotProps) {
+  const { text: t, dir, language } = usePabonLanguage();
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [hoverId, setHoverId] = useState<string | null>(null);
+@@ -26,7 +26,8 @@ export default function BenchmarkPlot({ wards, cutoffs, periodDays, dataOrigin }
+  return <section className="panel space-y-4 p-6" lang={language} dir={dir}>
+  <h3 className="text-lg font-bold">{t('نمودار چهارگانهٔ پابن‌لاسو', 'Pabon–Lasso scatter plot')}</h3>
+  <p className="text-sm font-semibold">{t('واحد هر نقطه: یک {unit}', 'Each point represents one {unit}')}</p>
+- <p className="text-xs text-slate-500">{t('محور افقی: اشغال تخت؛ محور عمودی: گردش تخت؛ خطوط مرجع: میانگین سادهٔ {units}', 'Horizontal axis: bed occupancy; vertical axis: bed turnover; reference lines: unweighted unit means')}</p>
++ <p className="text-xs text-slate-500">{fixedReference ? t('خطوط مرجع تمرین ثابت‌اند: اشغال تخت ۷۰٪ و گردش تخت ۲۵ بار در دوره.', 'Fixed exercise reference lines: 70% occupancy and 25 turnovers per period.') : t('محور افقی: اشغال تخت؛ محور عمودی: گردش تخت؛ خطوط مرجع: میانگین سادهٔ {units}', 'Horizontal axis: bed occupancy; vertical axis: bed turnover; reference lines: unweighted unit means')}</p>
++ <p className="text-sm">{t('جای نقطه فقط از درصد اشغال تخت و گردش تخت به دست می‌آید. مدت اقامت برای تفسیر و بررسی سازگاری داده‌هاست، نه تعیین ناحیه.', 'Only bed occupancy and bed turnover determine the point’s position. Length of stay supports interpretation and consistency checks; it does not determine the quadrant.')}</p>
+  <p className="text-xs">{t(`دورهٔ گزارش‌دهی: ${periodDays} روز`, `Reporting period: ${periodDays} days`)}</p>
+  <p className="text-sm text-slate-600">{t('برای نقاط نزدیک یا هم‌پوشان، واحد را از فهرست یا جدول زیر انتخاب کنید. انتخاب ثابت می‌ماند؛ مختصات نقاط تغییر نمی‌کنند.', 'For nearby or overlapping points, select a unit from the list or table below. Selection persists; point coordinates are not changed.')}</p>
+  <div className="sm:hidden"><label className="block text-sm font-semibold">{t('انتخاب {unit}', 'Select {unit}')}
+@@ -43,13 +44,13 @@ export default function BenchmarkPlot({ wards, cutoffs, periodDays, dataOrigin }
+  <path d={`M ${m.left} ${m.top} V ${height-m.bottom} H ${width-m.right}`} fill="none" stroke="#94a3b8"/>
+  <text x={m.left+pw/2} y={height-15} textAnchor="middle" fontSize={12} fill="currentColor">{t('درصد اشغال تخت (BOR %)', 'Bed occupancy rate (BOR %)')}</text><text transform={`translate(18,${m.top+ph/2}) rotate(-90)`} textAnchor="middle" fontSize={12} fill="currentColor">{t('گردش تخت (BTO)', 'Bed turnover (BTO)')}</text>
+  <line x1={mx} x2={mx} y1={m.top} y2={height-m.bottom} stroke="#f43f5e" strokeDasharray="5 5"/><line x1={m.left} x2={width-m.right} y1={my} y2={my} stroke="#f43f5e" strokeDasharray="5 5"/>
+- <text x={mx+4} y={m.top+12} fontSize={10} fill="#f43f5e">{t('میانگین BOR', 'Mean BOR')}: {fmt(cutoffs.borMean)}%</text><text x={width-m.right-4} y={my-6} textAnchor="end" fontSize={10} fill="#f43f5e">{t('میانگین BTO', 'Mean BTO')}: {fmt(cutoffs.btoMean)}</text>
++ <text x={mx+4} y={m.top+12} fontSize={10} fill="#f43f5e">{fixedReference ? t('مرجع BOR', 'Reference BOR') : t('میانگین BOR', 'Mean BOR')}: {fmt(cutoffs.borMean)}%</text><text x={width-m.right-4} y={my-6} textAnchor="end" fontSize={10} fill="#f43f5e">{fixedReference ? t('مرجع BTO', 'Reference BTO') : t('میانگین BTO', 'Mean BTO')}: {fmt(cutoffs.btoMean)}</text>
+  {wards.map(w => <g key={w.id} tabIndex={0} role="img" aria-label={`${w.label}: BOR ${fmt(w.bor)}%, BTO ${fmt(w.bto)}, ALOS ${fmt(w.alos)} ${t('روز', 'days')}, ${w.quadrant}`} onFocus={() => setHoverId(w.id)} onBlur={() => setHoverId(null)} onMouseEnter={() => setHoverId(w.id)} onMouseLeave={() => setHoverId(null)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setActiveId(w.id); } }} onClick={() => setActiveId(w.id)}><title>{w.label}: BOR {fmt(w.bor)}%, BTO {fmt(w.bto)}, ALOS {fmt(w.alos)}</title><circle cx={x(w.bor)} cy={y(w.bto)} r={highlightedId === w.id ? 9 : 7} fill={quadrantCopy[w.quadrant].color} stroke="white" strokeWidth={2}/><text x={x(w.bor)} y={y(w.bto)-12} textAnchor="middle" fontSize={10} fill="currentColor" style={{ unicodeBidi: 'plaintext' }}>{w.label.length > 10 ? `${w.label.slice(0,8)}…` : w.label}</text></g>)}
+  {selected && <circle cx={x(selected.bor)} cy={y(selected.bto)} r={12} fill="none" stroke="#0f172a" strokeWidth={2} pointerEvents="none" />}
+  </svg></div>
+  {selected && nearby.length > 0 && <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm"><p>{t('واحدهای نزدیک یا هم‌پوشان — شامل واحد انتخاب‌شده (فاصله حداکثر ۱۸ واحد در مختصات داخلی نمودار؛ نه معیار تشابه آماری):', 'Nearby or overlapping units — including the selected unit (within 18 internal chart units; not a statistical similarity criterion):')}</p><div className="mt-2 flex flex-wrap gap-2">{[selected, ...nearby].map(w => <button type="button" aria-pressed={w.id === selected.id} className={`rounded-lg border px-3 py-2 ${w.id === selected.id ? 'bg-emerald-100 font-bold' : 'bg-white'}`} key={w.id} onClick={() => setActiveId(w.id)}><bdi>{w.label}</bdi>{w.id === selected.id ? ` ✓ ${t('(انتخاب‌شده)', '(selected)')}` : ''}</button>)}</div></div>}
+  <div className="hidden overflow-x-auto sm:block"><table className="w-full text-start text-sm"><caption className="mb-2 text-start font-semibold">{t('مقایسه و انتخاب واحد در نمودار', 'Compare and select a chart unit')}</caption><thead><tr><th scope="col">{t('واحد', 'Unit')}</th><th scope="col">BOR (%)</th><th scope="col">BTO</th><th scope="col">ALOS</th></tr></thead><tbody>{wards.map(w => <tr key={w.id} className={selected?.id === w.id ? 'bg-emerald-50' : ''}><th scope="row" className="p-2"><button type="button" aria-pressed={selected?.id === w.id} className="rounded-lg border px-3 py-2" onClick={() => setActiveId(w.id)}><bdi>{w.label}</bdi>{selected?.id === w.id ? ' ✓' : ''}</button></th><td className="p-2">{fmt(w.bor)}</td><td className="p-2">{fmt(w.bto)}</td><td className="p-2">{fmt(w.alos)}</td></tr>)}</tbody></table></div>
+  {active && <div className="rounded-xl border p-3 text-xs" role="status"><h4 className="font-bold"><bdi>{active.label}</bdi> — {active.quadrant}: {t(quadrantCopy[active.quadrant].fa, quadrantCopy[active.quadrant].en)}</h4><p className="my-2" dir="ltr">BOR: {fmt(active.bor)}% · BTO: {fmt(active.bto)} · ALOS: {fmt(active.alos)} {t('روز', 'days')}</p><p>{t(quadrantCopy[active.quadrant].faDetail, quadrantCopy[active.quadrant].enDetail)}</p></div>}
+- <details className="rounded-xl border p-3"><summary className="cursor-pointer font-semibold">{t('نمای انتشار و دانلود شکل مستقل', 'Publication view and standalone figure download')}</summary><div className="mt-4"><PublicationPlot wards={wards} cutoffs={cutoffs} periodDays={periodDays} dataOrigin={dataOrigin} /></div></details>
++ {showPublication && <details className="rounded-xl border p-3"><summary className="cursor-pointer font-semibold">{t('نمای انتشار و دانلود شکل مستقل', 'Publication view and standalone figure download')}</summary><div className="mt-4"><PublicationPlot wards={wards} cutoffs={cutoffs} periodDays={periodDays} dataOrigin={dataOrigin} /></div></details>}
+  </section>;
+ }
+diff --git a/src/features/toolbox/pabon-lasso/components/DataEntryPanel.tsx b/src/features/toolbox/pabon-lasso/components/DataEntryPanel.tsx
+index 563c226..fd11776 100644
+--- a/src/features/toolbox/pabon-lasso/components/DataEntryPanel.tsx
++++ b/src/features/toolbox/pabon-lasso/components/DataEntryPanel.tsx
+@@ -1,4 +1,4 @@
+-import { useRef, useState } from 'react';
++import { useId, useRef, useState } from 'react';
+ import type { FormEvent, ReactNode } from 'react';
+ import { AlertTriangle, Database, FileSpreadsheet, Pencil, Plus, Trash2 } from 'lucide-react';
+ import type { WardRecord } from '../types';
+@@ -11,6 +11,7 @@ import type { DataOrigin } from '../lib/dataOrigin';
+ 
+ interface DataEntryPanelProps {
+   wards: WardRecord[];
++  showSample?: boolean;
+   excel?: (onApplied: () => void) => ReactNode;
+   onChange: (wards: WardRecord[], origin?: DataOrigin) => void;
+   dataOrigin: DataOrigin;
+@@ -52,8 +53,9 @@ function getWarnings(ward: WardRecord, periodDays: number): BilingualMessage[] {
+   return warnings;
+ }
+ 
+-export default function DataEntryPanel({ wards, onChange, dataOrigin, periodDays, onPeriodDaysChange, excel }: DataEntryPanelProps) {
++export default function DataEntryPanel({ wards, onChange, dataOrigin, periodDays, onPeriodDaysChange, excel, showSample = true }: DataEntryPanelProps) {
+   const { language, isPersian, analysisLevel, dir, text: t, message } = usePabonLanguage();
++  const instanceId = useId();
+   const exampleName = analysisLevel === 'hospital' ? t('بیمارستان الف', 'Hospital A') : 'ICU';
+   const [entryMode, setEntryMode] = useState<EntryMode>('raw');
+   const [rawDraft, setRawDraft] = useState<RawDraft>(EMPTY_RAW_DRAFT);
+@@ -190,9 +192,9 @@ export default function DataEntryPanel({ wards, onChange, dataOrigin, periodDays
+   const warnings = wards.flatMap(ward => getWarnings(ward, periodDays).map((value, index) => ({ id: `${ward.id}-${index}`, label: ward.label, value })));
+ 
+   return (
+-    <section className={`panel space-y-6 ${isPersian ? 'fa' : ''}`} aria-labelledby="pabon-data-heading" lang={language} dir={dir}>
++    <section className={`panel space-y-6 ${isPersian ? 'fa' : ''}`} aria-labelledby={`${instanceId}-pabon-data-heading`} lang={language} dir={dir}>
+       <div className="flex flex-wrap items-start justify-between gap-4">
+-        <div><h2 id="pabon-data-heading" className="text-xl font-bold">{t('ورود و بررسی داده‌ها', 'Data entry and validation')}</h2>
++        <div><h2 id={`${instanceId}-pabon-data-heading`} className="text-xl font-bold">{t('ورود و بررسی داده‌ها', 'Data entry and validation')}</h2>
+           <p className="mt-1 text-sm text-[var(--color-muted)]">{t('اطلاعات را دستی وارد کنید یا از فایل اکسل بخوانید.', 'Enter data manually or import it from an Excel file.')}</p></div>
+         <span className="rounded-full bg-rose-50 px-3 py-1 text-sm font-semibold text-rose-700">{wards.length} {t('{units}', wards.length === 1 ? '{unit}' : '{units}')}</span>
+       </div>
+@@ -205,8 +207,8 @@ export default function DataEntryPanel({ wards, onChange, dataOrigin, periodDays
+         })}
+       </div>}
+       <div className="rounded-xl border border-[var(--color-line)] bg-[var(--color-parchment)] p-4">
+-        <label htmlFor="pabon-period" className="block text-sm font-semibold">{t('تعداد روزهای دوره', 'Reporting period (days)')}</label>
+-        <input id="pabon-period" type="number" min={1} step={1} value={periodDays} onChange={event => handlePeriodChange(Number(event.target.value))} className={`${inputClass} mt-2 max-w-40 text-left`} dir="ltr" />
++        <label htmlFor={`${instanceId}-pabon-period`} className="block text-sm font-semibold">{t('تعداد روزهای دوره', 'Reporting period (days)')}</label>
++        <input id={`${instanceId}-pabon-period`} type="number" min={1} step={1} value={periodDays} onChange={event => handlePeriodChange(Number(event.target.value))} className={`${inputClass} mt-2 max-w-40 text-left`} dir="ltr" />
+         <p className="mt-2 text-xs leading-6 text-[var(--color-muted)]">{t('همهٔ {units} باید مربوط به یک دوره باشند. تغییر طول دوره، شاخص‌های رکوردهای دارای دادهٔ خام را مجدداً محاسبه می‌کند؛ شاخص‌های مستقیم تغییر نمی‌کنند و باید برای دورهٔ جدید بررسی یا جایگزین شوند.', 'All units must refer to the same reporting period. Changing its length recalculates indicators for records with raw activity data. Directly entered indicators remain unchanged and must be checked or replaced for the new period.')}</p>
+       </div>
+       {excel && <div hidden={source !== 'excel'}>{excel(() => { resetForm(); setBulkText(''); setNotice(null); })}</div>}
+@@ -214,7 +216,7 @@ export default function DataEntryPanel({ wards, onChange, dataOrigin, periodDays
+       <div className="space-y-5">
+         <div role="group" aria-label={t('روش ورود دادهٔ {unit}', 'Unit data entry method')} className="flex flex-wrap gap-2">
+           {(['raw', 'direct'] as const).map(mode => <button key={mode} type="button" aria-pressed={entryMode === mode} onClick={() => changeEntryMode(mode)} className={`rounded-xl border px-4 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${entryMode === mode ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200'}`}>
+-            {mode === 'direct' ? t('درصد اشغال، گردش تخت و متوسط اقامت', 'Occupancy, bed turnover and length of stay') : t('تخت، بستری و ترخیص', 'Beds, inpatient days and discharges')}
++            {mode === 'direct' ? t('ورود شاخص‌های آماده', 'Enter existing indicators') : t('محاسبهٔ شاخص‌ها از آمار اولیه', 'Calculate indicators from activity data')}
+             {entryMode === mode && <span className="sr-only">{t(' — انتخاب‌شده', ' — selected')}</span>}
+           </button>)}
+         </div>
+@@ -256,9 +258,9 @@ export default function DataEntryPanel({ wards, onChange, dataOrigin, periodDays
+         </details>
+       </div>
+       </div>
+-      <dialog ref={sampleDialog} aria-labelledby="sample-dialog-title" aria-describedby="sample-dialog-description" className="m-auto w-[min(92vw,32rem)] rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-xl backdrop:bg-slate-950/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100" dir={dir} lang={language}>
+-        <h3 id="sample-dialog-title" className="text-lg font-bold">{t('جایگزینی با داده‌های آموزشی؟', 'Replace with educational data?')}</h3>
+-        <p id="sample-dialog-description" className="mt-3 text-sm leading-7">{t('تمام ردیف‌های فعلی جایگزین و ورودی‌های ذخیره‌نشدهٔ فرم پاک می‌شوند. طول دوره به ۳۶۵ روز و سطح تحلیل به بخش بیمارستانی تغییر می‌کند. این عملیات در ابزار قابل واگردانی نیست.', 'All current rows will be replaced and unsaved form entries discarded. The period will change to 365 days and the analysis level to Hospital ward. This operation cannot be undone in the tool.')}</p>
++      <dialog ref={sampleDialog} aria-labelledby={`${instanceId}-sample-dialog-title`} aria-describedby={`${instanceId}-sample-dialog-description`} className="m-auto w-[min(92vw,32rem)] rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-xl backdrop:bg-slate-950/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100" dir={dir} lang={language}>
++        <h3 id={`${instanceId}-sample-dialog-title`} className="text-lg font-bold">{t('جایگزینی با داده‌های آموزشی؟', 'Replace with educational data?')}</h3>
++        <p id={`${instanceId}-sample-dialog-description`} className="mt-3 text-sm leading-7">{t('تمام ردیف‌های فعلی جایگزین و ورودی‌های ذخیره‌نشدهٔ فرم پاک می‌شوند. طول دوره به ۳۶۵ روز و سطح تحلیل به بخش بیمارستانی تغییر می‌کند. این عملیات در ابزار قابل واگردانی نیست.', 'All current rows will be replaced and unsaved form entries discarded. The period will change to 365 days and the analysis level to Hospital ward. This operation cannot be undone in the tool.')}</p>
+         <form method="dialog" className="mt-5 flex flex-wrap gap-3">
+           <button autoFocus type="submit" className="rounded-lg border border-slate-300 px-4 py-2">{t('انصراف', 'Cancel')}</button>
+           <button type="button" onClick={() => { sampleDialog.current?.close(); applySample(); }} className="rounded-lg bg-rose-700 px-4 py-2 font-semibold text-white">{t('جایگزینی با داده‌های آموزشی', 'Replace with educational data')}</button>
+@@ -266,10 +268,10 @@ export default function DataEntryPanel({ wards, onChange, dataOrigin, periodDays
+       </dialog>
+       {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{message(error)}</p>}
+       {notice && <p role="status" className="text-sm text-[var(--color-brand-dark)]">{message(notice)}</p>}
+-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900" aria-labelledby="dataset-origin-heading">
+-        <h3 id="dataset-origin-heading" className="font-bold">{t('جدول فعلی', 'Current table')}</h3>
++      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900" aria-labelledby={`${instanceId}-dataset-origin-heading`}>
++        <h3 id={`${instanceId}-dataset-origin-heading`} className="font-bold">{t('جدول ردیف‌های ثبت‌شده', 'Registered rows')}</h3>
+         <div className="mt-2 flex flex-wrap gap-2">
+-          {source === 'manual' && <button type="button" onClick={loadSample} className="inline-flex items-center gap-2 rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"><Database size={15} aria-hidden="true" />{t('بارگذاری نمونهٔ آموزشی', 'Load sample data')}</button>}
++          {showSample && source === 'manual' && <button type="button" onClick={loadSample} className="inline-flex items-center gap-2 rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"><Database size={15} aria-hidden="true" />{t('بارگذاری نمونهٔ آموزشی', 'Load sample data')}</button>}
+           {wards.length > 0 && <button type="button" onClick={clearAll} className="rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm text-red-700">{t('حذف همهٔ ردیف‌ها', 'Delete all rows')}</button>}
+         </div>
+         {source === 'excel' && <p className="mt-2 text-sm">{t('این جدول ردیف‌های ثبت‌شده را نشان می‌دهد، نه پیش‌نمایش فایل اکسل.', 'This table shows saved rows, not the Excel file preview.')}</p>}
+diff --git a/src/features/toolbox/pabon-lasso/components/PabonPractice.tsx b/src/features/toolbox/pabon-lasso/components/PabonPractice.tsx
+new file mode 100644
+index 0000000..97c5476
+--- /dev/null
++++ b/src/features/toolbox/pabon-lasso/components/PabonPractice.tsx
+@@ -0,0 +1,66 @@
++import { useState } from 'react';
++import { useLanguage } from '../../../../i18n/useLanguage';
++import type { WardRecord } from '../types';
++import { classifyAll, computeCutoffs, deriveMetrics } from '../lib/pabon';
++import { nextDataOrigin } from '../lib/dataOrigin';
++import type { DataOrigin } from '../lib/dataOrigin';
++import DataEntryPanel from './DataEntryPanel';
++import BenchmarkPlot from './BenchmarkPlot';
++
++const reference = { borMean: 70, btoMean: 25 };
++const defaultPatientDays = 4380;
++const button = 'rounded-lg border px-4 py-2 font-semibold aria-pressed:bg-emerald-100 aria-pressed:text-emerald-950';
++
++export default function PabonPractice() {
++  const { isPersian, language } = useLanguage();
++  const t = (fa: string, en: string) => isPersian ? fa : en;
++  const format = new Intl.NumberFormat(language, { maximumFractionDigits: 2, useGrouping: false });
++  const [mode, setMode] = useState<'guided' | 'free' | null>(null);
++  const [patientDays, setPatientDays] = useState(defaultPatientDays);
++  const [wards, setWards] = useState<WardRecord[]>([]);
++  const [periodDays, setPeriodDays] = useState(365);
++  const [origin, setOrigin] = useState<DataOrigin>('user');
++  const [resetCount, setResetCount] = useState(0);
++  const rawActivity = { patientDays, beds: 20, discharges: 400 };
++  const metrics = deriveMetrics({ ...rawActivity, periodDays: 365 });
++  const fixedWards = metrics ? classifyAll([{ id: 'guided-example', label: t('بخش فرضی', 'Example ward'), ...metrics }], reference) : [];
++  const freeCutoffs = computeCutoffs(wards);
++  return <section className="space-y-6">
++    <div className="panel space-y-3">
++      <p className="font-semibold">{t('داده‌های آموزشی', 'Training data')}</p>
++      <p>{t('از مثال هدایت‌شده شروع کنید یا مستقیماً داده‌های فرضی خودتان را وارد کنید. تمرین فقط در همین صفحه نگه داشته می‌شود و تحلیل واقعی را تغییر نمی‌دهد.', 'Start with the guided example or enter your own synthetic figures. Practice stays on this page and does not modify your analysis.')}</p>
++      <div className="flex flex-wrap gap-2">
++        <button type="button" className={button} aria-pressed={mode === 'guided'} onClick={() => setMode('guided')}>{t('مثال هدایت‌شده', 'Guided example')}</button>
++        <button type="button" className={button} aria-pressed={mode === 'free'} onClick={() => setMode('free')}>{t('تمرین آزاد', 'Free practice')}</button>
++      </div>
++    </div>
++    {mode === 'guided' && metrics && <>
++      <div className="panel space-y-3">
++        <h3 className="text-lg font-bold">{t('با افزایش تخت‌روز اشغال‌شده چه اتفاقی می‌افتد؟', 'What happens when occupied bed-days increase?')}</h3>
++        <p>{t('دوره ۳۶۵ روز، میانگین تخت فعال ۲۰ و تعداد ترخیص با احتساب فوت ۴۰۰ است. فقط تخت‌روز اشغال‌شده را تغییر دهید و حرکت نقطه را ببینید.', 'The period is 365 days, with 20 average active beds and 400 discharges including deaths. Change only occupied bed-days and watch the point move.')}</p>
++        <label className="block font-semibold">{t('تخت‌روز اشغال‌شده', 'Occupied bed-days')}: {format.format(patientDays)}
++          <input className="block w-full max-w-lg" type="range" dir="ltr" min={0} max={7300} step={10} value={patientDays} onChange={event => setPatientDays(Number(event.currentTarget.value))} />
++        </label>
++        <ul className="space-y-2" aria-live="polite">
++          <li>{t('درصد اشغال تخت', 'Bed occupancy rate')}: <bdi dir="ltr">{format.format(patientDays)} ÷ (20 × 365) × 100 = {format.format(metrics.bor)}%</bdi></li>
++          <li>{t('گردش تخت', 'Bed turnover')}: <bdi dir="ltr">400 ÷ 20 = {format.format(metrics.bto)}</bdi></li>
++          <li>{t('برآورد مدت اقامت (روز)', 'Estimated length of stay (days)')}: <bdi dir="ltr">{format.format(patientDays)} ÷ 400 = {format.format(metrics.alos)}</bdi></li>
++        </ul>
++        <p>{t('با افزایش تخت‌روز اشغال‌شده، نقطه به راست می‌رود؛ گردش تخت ثابت می‌ماند. برآورد مدت اقامت هم افزایش می‌یابد، اما محور نمودار نیست و لزوماً با میانگین اقامت بیماران ترخیص‌شده برابر نیست.', 'More occupied bed-days move the point to the right while turnover stays unchanged. Estimated length of stay also rises, but it is not a chart axis and need not equal the average stay of discharged patients.')}</p>
++        <button type="button" className={button} onClick={() => setPatientDays(defaultPatientDays)}>{t('بازنشانی مثال', 'Reset example')}</button>
++      </div>
++      <BenchmarkPlot wards={fixedWards} cutoffs={reference} periodDays={365} dataOrigin="sample" fixedReference showPublication={false} />
++    </>}
++    <div hidden={mode !== 'free'} className="space-y-6">
++      {mode === 'free' && <button type="button" className={button} onClick={() => {
++        if (!window.confirm(t('ردیف‌ها و ورودی‌های تمرین آزاد پاک شوند؟ تحلیل واقعی تغییر نمی‌کند.', 'Clear free practice rows and form entries? Your analysis will not change.'))) return;
++        setWards([]); setPeriodDays(365); setOrigin('user'); setResetCount(count => count + 1);
++      }}>{t('بازنشانی تمرین آزاد', 'Reset free practice')}</button>}
++      <DataEntryPanel key={resetCount} wards={wards} dataOrigin={origin} periodDays={periodDays} onPeriodDaysChange={setPeriodDays} showSample={false} onChange={(rows, explicit) => {
++        setWards(rows);
++        setOrigin(current => nextDataOrigin(current, rows.length, explicit));
++      }} />
++      {wards.length > 0 && <BenchmarkPlot wards={classifyAll(wards, freeCutoffs)} cutoffs={freeCutoffs} periodDays={periodDays} dataOrigin={origin} showPublication={false} />}
++    </div>
++  </section>;
++}
+diff --git a/src/features/toolbox/pages/ToolPage.tsx b/src/features/toolbox/pages/ToolPage.tsx
+index 99bf1a2..def5f5b 100644
+--- a/src/features/toolbox/pages/ToolPage.tsx
++++ b/src/features/toolbox/pages/ToolPage.tsx
+@@ -8,13 +8,11 @@ import { SiteFooter } from '../../../components/layout/Footer/SiteFooter';
+ import { findTool } from '../tool-registry';
+ 
+ import {
+-  PabonHeader,
+   DataEntryPanel,
+   KpiSummary,
+   BenchmarkPlot,
+   QuadrantLegend,
+   RecommendationsPanel,
+-  SAMPLE_WARDS,
+   classifyAll,
+   summarize,
+   computeCutoffs,
+@@ -22,6 +20,7 @@ import {
+ 
+ import type { WardRecord } from '../pabon-lasso';
+ 
++import PabonPractice from '../pabon-lasso/components/PabonPractice';
+ import PabonGuide from '../pabon-lasso/components/PabonGuide';
+ import { isDataOrigin, nextDataOrigin } from '../pabon-lasso/lib/dataOrigin';
+ import type { DataOrigin } from '../pabon-lasso/lib/dataOrigin';
+@@ -121,8 +120,8 @@ function loadPabonSession(): PabonSession {
+   return {
+     version: 1,
+     periodDays: 365,
+-    wards: SAMPLE_WARDS,
+-    dataOrigin: 'sample',
++    wards: [],
++    dataOrigin: 'user',
+     analysisLevel: 'ward',
+   };
+ }
+@@ -335,8 +334,6 @@ function PabonWorkspaceEditor({ initialSession, initialRevision }: {
+       }`}
+     >
+       <div className="mx-auto max-w-7xl space-y-8">
+-        <PabonHeader />
+-
+         <fieldset disabled={reviewing} className="m-0 min-w-0 space-y-8 border-0 p-0">
+         <AnalysisLevelPanel
+           value={analysisLevel}
+@@ -346,8 +343,6 @@ function PabonWorkspaceEditor({ initialSession, initialRevision }: {
+           legacySession={initialSession.analysisLevel === undefined}
+         />
+ 
+-        <PabonGuide />
+-
+         {(saveStatus === 'conflict' || saveStatus === 'error') && (
+           <div role="alert" className="rounded-lg border border-amber-200 px-3 py-2 text-sm leading-6 text-amber-900 dark:border-amber-900 dark:text-amber-200">
+             {saveStatus === 'conflict'
+@@ -390,6 +385,7 @@ function PabonWorkspaceEditor({ initialSession, initialRevision }: {
+ 
+         <DataEntryPanel
+           wards={wards}
++          showSample={false}
+           onChange={changeWards}
+           dataOrigin={dataOrigin}
+           periodDays={periodDays}
+@@ -409,6 +405,9 @@ function PabonWorkspaceEditor({ initialSession, initialRevision }: {
+             }} />}
+         />
+ 
++        {wards.length > 0 && <a href="#pabon-results" className="inline-block rounded-lg border px-4 py-2 font-semibold">{isPersian ? 'مشاهدهٔ نتایج' : 'View results'}</a>}
++        <section id="pabon-results" tabIndex={-1} className="scroll-mt-6 space-y-8" aria-labelledby="pabon-results-heading">
++        <h2 id="pabon-results-heading" className="text-2xl font-bold">{isPersian ? 'نتایج تحلیل' : 'Analysis results'}</h2>
+         <KpiSummary
+           wards={classifiedWards}
+           cutoffs={cutoffs}
+@@ -432,6 +431,7 @@ function PabonWorkspaceEditor({ initialSession, initialRevision }: {
+           cutoffs={cutoffs}
+           periodDays={periodDays}
+         />
++        </section>
+         </fieldset>
+       </div>
+     </div>
+@@ -445,6 +445,21 @@ function ToolPageContent() {
+ 
+   const language = isPersian ? 'fa' : 'en';
+   const tool = findTool(toolId);
++  const [path, setPath] = useState<'practice' | 'analysis' | null>(null);
++  const [visited, setVisited] = useState({ practice: false, analysis: false });
++  const t = (fa: string, en: string) => isPersian ? fa : en;
++  const pathHeading = useRef<HTMLHeadingElement>(null);
++  const focusPath = useRef(false);
++  useEffect(() => {
++    if (!focusPath.current) return;
++    focusPath.current = false;
++    pathHeading.current?.focus();
++  }, [path]);
++  const choosePath = (next: typeof path) => {
++    if (next) setVisited(current => ({ ...current, [next]: true }));
++    focusPath.current = true;
++    setPath(next);
++  };
+ 
+   const copy = isPersian
+     ? {
+@@ -462,8 +477,6 @@ function ToolPageContent() {
+           'این ابزار در حال توسعه است. قابلیت‌های زیر اهداف طراحی هستند و نسخهٔ عملیاتی آن هنوز در این صفحه ارائه نشده است.',
+         unavailable:
+           'رابط عملیاتی این ابزار هنوز در این صفحه ارائه نشده است.',
+-        validationNotice:
+-          'پیاده‌سازی این ابزار موجود است؛ تأیید اعتبارسنجی علمی و محاسباتی آن در این فرایند هنوز ثبت نشده است.',
+       }
+     : {
+         notFound: 'The requested tool was not found.',
+@@ -480,8 +493,6 @@ function ToolPageContent() {
+           'This tool is in development. The capabilities below are design goals; an operational version is not yet provided on this page.',
+         unavailable:
+           'The operational interface for this tool is not yet provided on this page.',
+-        validationNotice:
+-          'An implementation is available; scientific and computational validation has not yet been confirmed in this review process.',
+       };
+ 
+   const homeLink = (
+@@ -568,7 +579,7 @@ function ToolPageContent() {
+           {homeLink}
+         </nav>
+ 
+-        <header className="space-y-3">
++        <header className={`space-y-3 ${hasWorkspace ? 'text-center' : ''}`}>
+           <p className="text-sm text-slate-600 dark:text-slate-400">
+             {category}
+           </p>
+@@ -577,9 +588,9 @@ function ToolPageContent() {
+             {title}
+           </h1>
+ 
+-          <span className={`inline-block rounded-full border px-3 py-1 text-xs font-medium ${stage === 'implemented' ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200' : 'border-slate-300 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'}`}>
++          {!hasWorkspace && <span className={`inline-block rounded-full border px-3 py-1 text-xs font-medium ${stage === 'implemented' ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200' : 'border-slate-300 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'}`}>
+             {statusLabel}
+-          </span>
++          </span>}
+         </header>
+ 
+         {introductionNotice && (
+@@ -618,15 +629,9 @@ function ToolPageContent() {
+           ))}
+         </div>
+ 
+-        {hasWorkspace && tool.lifecycle.validation === 'pending' && (
+-          <p
+-            className={`rounded-xl border border-slate-200 bg-slate-50/95 px-4 py-3 text-sm leading-7 text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 ${
+-              isPersian ? 'text-justify' : 'text-left'
+-            }`}
+-          >
+-            {copy.validationNotice}
+-          </p>
+-        )}
++        {hasWorkspace && <div className="text-center">
++          <a href="#pabon-path" className="text-sm font-semibold underline underline-offset-4">{t('رفتن به انتخاب مسیر', 'Skip to path selection')}</a>
++        </div>}
+ 
+         {stage === 'implemented' && !hasWorkspace && (
+           <p
+@@ -641,7 +646,29 @@ function ToolPageContent() {
+         </div>
+       </div>
+ 
+-      {hasWorkspace && <PabonLassoWorkspace />}
++      {hasWorkspace && <div className="mx-auto max-w-7xl space-y-8 px-4 pb-8 sm:px-8">
++        <PabonGuide />
++        <section className="scroll-mt-6 space-y-4" aria-labelledby="pabon-path">
++          <h2 id="pabon-path" ref={pathHeading} tabIndex={-1} className="text-2xl font-bold">
++            {path === 'practice' ? t('یادگیری و تمرین', 'Learn and practice') : path === 'analysis'
++              ? t('تحلیل داده‌های من', 'Analyze my data') : t('با ابزار چه کاری می‌خواهید انجام دهید؟', 'What would you like to do?')}
++          </h2>
++          {path === null ? <div className="grid gap-4 md:grid-cols-2">
++            <div className="panel flex flex-col items-start gap-3">
++              <h3 className="text-lg font-bold">{t('یادگیری و تمرین', 'Learn and practice')}</h3>
++              <p className="flex-1">{t('با داده‌های فرضی، محاسبهٔ شاخص‌ها و تغییر جای نقاط روی نمودار را تجربه کنید.', 'Use synthetic data to explore how indicators are calculated and how points move on the chart.')}</p>
++              <button type="button" className="rounded-lg border px-4 py-2 font-semibold" onClick={() => choosePath('practice')}>{t('شروع یادگیری و تمرین', 'Start learning and practicing')}</button>
++            </div>
++            <div className="panel flex flex-col items-start gap-3">
++              <h3 className="text-lg font-bold">{t('تحلیل داده‌های من', 'Analyze my data')}</h3>
++              <p className="flex-1">{t('داده‌های خود را وارد و بررسی کنید و جدول و نمودار بگیرید.', 'Enter and validate your data, then view and export results.')}</p>
++              <button type="button" className="rounded-lg border px-4 py-2 font-semibold" onClick={() => choosePath('analysis')}>{t('ورود به تحلیل داده‌های من', 'Open my analysis')}</button>
++            </div>
++          </div> : <button type="button" className="text-sm font-semibold underline underline-offset-4" onClick={() => choosePath(null)}>{t('تغییر مسیر', 'Change path')}</button>}
++        </section>
++        {visited.practice && <div hidden={path !== 'practice'}><PabonPractice /></div>}
++        {visited.analysis && <div hidden={path !== 'analysis'}><PabonLassoWorkspace /></div>}
++      </div>}
+     </main>
+   );
+ }
