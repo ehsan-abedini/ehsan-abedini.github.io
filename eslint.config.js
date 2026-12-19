@@ -6,7 +6,15 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+    globalIgnores([
+    'dist',
+    '.pabon-backups/**',
+    'pabon-publication-v2/files/**',
+    'pabon-publication-v3/files/**',
+    'pabon-stage1/files/**',
+    'pabon-stage2/files/**',
+  ]),
+
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
