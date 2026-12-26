@@ -12,11 +12,11 @@ const dev = process.argv.includes('--dev');
 if (!dev) {
   const files = (await readdir('dist', { recursive: true })).filter(path => /\.m?js$/.test(path));
   assert.ok(files.length, 'Build the production site first');
-  for (const file of files) {
-    assert.doesNotMatch(await readFile(`dist/${file}`, 'utf8'),
-      /sample-sizer\/(?:request|record)|local-analytic\/1|sizer-workspace/, file);
+  const scripts = await Promise.all(files.map(file => readFile(`dist/${file}`, 'utf8')));
+  for (const marker of ['sizer-workspace', 'local-analytic/1', 'sample-sizer/request', 'sample-sizer/record']) {
+    assert.ok(scripts.some(source => source.includes(marker)), `Missing production marker: ${marker}`);
   }
-  console.log(`PASS no Sample Sizer engine or workspace markers in ${files.length} production scripts`);
+  console.log(`PASS Sample Sizer workspace and engine present in production build`);
 }
 const options = { host: '127.0.0.1', port: 4178, strictPort: true };
 const server = dev ? await localPreview(options.port) : await preview({ preview: options });
@@ -56,12 +56,16 @@ try {
     await open('sample-sizer', lang);
     assert.equal(await page.locator('main').getAttribute('dir'), lang === 'fa' ? 'rtl' : 'ltr');
     assert.equal(await page.locator('#pabon-path').count(), 0);
-    if (!dev) {
-      assert.equal(await page.locator('#sizer-workspace').count(), 0);
-      assert.equal(await page.locator('main input').count(), 0);
-    }
+    const ui = page.locator(`#sizer-workspace[lang="${lang}"]`);
+    await ui.locator('[data-mode="guided"]').waitFor();
+    assert.doesNotMatch(await ui.innerText(), /آزمایشی|پیش‌نمایش|local preview|experimental/i);
+    assert.match(await ui.locator('.sz-notice').innerText(), lang === 'fa' ? /اعتبارسنجی علمی.*توصیهٔ حجم نمونه نیست/ : /validation is pending.*Not a sample size recommendation/i);
+    assert.equal(await ui.locator('.sz-group').count(), 5);
+    assert.equal(await ui.locator('[aria-current="step"]').getAttribute('data-step'), '1');
+    assert.ok(await ui.locator('[data-step="1"]').isVisible());
+    assert.equal(await ui.locator('.sz-review:visible').count(), 0);
   }
-  if (dev) await checkWorkspace(page);
+  await checkWorkspace(page);
   await open('pabon-lasso');
   await page.locator('#pabon-progress-title').waitFor();
   if (dev) {

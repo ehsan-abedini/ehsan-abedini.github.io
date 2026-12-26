@@ -1,3 +1,4 @@
+import { ChartNoAxesColumn, Compass, Users } from 'lucide-react';
 import { prepare, start, type Draft } from '../application/draft';
 import { analysisGoals, factorMap, isMethod, MAX_OBJECTIVES, objective, options, routes, sampleFor, selectGoal,
   type Choice, type Goal, type Objective, type Plan } from '../application/plan';
@@ -60,13 +61,23 @@ export function PlanSteps({ fa, step, plan: p, change, go }: Props) {
     if ((draft.available || Object.values(draft.entries).some(e => e.text)) && !window.confirm(t('Replace these inputs?', 'این ورودی‌ها جایگزین شوند؟'))) return;
     edit(i, { draft: start(draft.method, useExample), reference: '' });
   };
-  if (step === 1) return <>
-    <p>{t('Choose where to start. You can revisit any step before running.', 'مسیر آغاز را انتخاب کنید. تا پیش از اجرا می‌توانید هر مرحله را بازبینی کنید.')}</p>
-    <div className="sz-tiles">{options.mode.map(mode => <button key={mode} data-mode={mode} aria-pressed={p.mode === mode} onClick={() => {
-      update({ mode, decision: mode === 'review' ? 'available' : p.decision }); go(2);
-    }}>{label[mode]}</button>)}</div>
+  if (step === 1) {
+    const modes = {
+      guided: [Compass, t('Start with your research question.', 'از پرسش پژوهش شروع کنید.')],
+      expert: [ChartNoAxesColumn, t('Choose a method and enter assumptions.', 'روش و مفروضات را مشخص کنید.')],
+      review: [Users, t('Check an existing sample against a criterion.', 'نمونه را با معیار موردنظر بسنجید.')],
+    } as const;
+    return <>
+      <p>{t('Choose a starting point. You can revisit any step before running.', 'مسیر شروع را انتخاب کنید. پیش از محاسبه می‌توانید هر مرحله را بازبینی کنید.')}</p>
+      <div className="sz-modes">{options.mode.map(mode => {
+        const [Icon, detail] = modes[mode];
+        return <button key={mode} data-mode={mode} aria-pressed={p.mode === mode} onClick={() => {
+          update({ mode, decision: mode === 'review' ? 'available' : p.decision }); go(2);
+        }}><Icon size={22} aria-hidden="true" /><strong>{label[mode]}</strong><span>{detail}</span></button>;
+      })}</div>
     <p className="sz-hint">{t('Use aggregate study assumptions only. No participant records or identifying details. Projects, scenarios and reports are not stored by the site. Downloaded files are not encrypted.', 'فقط مفروضات تجمیعی وارد کنید، نه دادهٔ فردی یا مشخصات هویتی. سایت پروژه، سناریو یا گزارش را ذخیره نمی‌کند. فایل‌های دریافتی رمزنگاری نشده‌اند.')}</p>
-  </>;
+    </>;
+  }
   if (step === 2) return <>
     {select('stage', t('Where is the main study now?', 'مطالعهٔ اصلی در چه مرحله‌ای است؟'))}
     {p.stage === 'ongoing' && select('seen', t('Have interim outcomes been examined?', 'نتایج بین‌مرحله‌ای بررسی شده‌اند؟'))}

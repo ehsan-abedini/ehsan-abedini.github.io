@@ -13,8 +13,14 @@ export async function checkPlanner(page, ui, fits) {
   const id = key => ui.locator(`#${key}`);
   const select = (key, value) => id(`plan-${key}`).selectOption(value);
   const step = async n => {
-    await ui.locator(`[data-step="${n}"]`).click();
+    const menu = ui.locator('.sz-menu');
+    if (await menu.isVisible() && await menu.getAttribute('aria-expanded') === 'false') await menu.click();
+    const target = ui.locator(`[data-step="${n}"]`);
+    if (!await target.isVisible()) await ui.locator('.sz-group').filter({ has: page.locator(`[data-step="${n}"]`) }).locator('button[aria-expanded]').click();
+    await target.click();
     await ui.locator(`[data-screen="${n}"]`).waitFor();
+    assert.equal(await target.getAttribute('aria-current'), 'step');
+    if (await menu.isVisible()) assert.equal(await menu.getAttribute('aria-expanded'), 'false');
   };
   const next = async n => {
     await id('plan-next').click();
@@ -123,6 +129,8 @@ export async function checkPlanner(page, ui, fits) {
     assert.equal(xml.includes('<w:bidi/>'), lang === 'fa');
     assert.equal(xml.includes('<m:oMath>'), kind !== 'proposal');
     const text = xml.replace(/<[^>]+>/g, '');
+    assert.doesNotMatch(text, /آزمایشی|پیش‌نمایش|local preview|experimental/i);
+    assert.match(text, lang === 'fa' ? /اعتبارسنجی علمی/ : /Scientific validation is pending/);
     for (const token of ['PENDING_VALIDATION', 'recommendationAllowed: false', 'PASS', 'FAIL', 'S1', ...[...records, ...scenario].map(r => String(r.result.n))]) {
       assert.ok(text.includes(token), `${kind}-${lang}: missing ${token}`);
     }

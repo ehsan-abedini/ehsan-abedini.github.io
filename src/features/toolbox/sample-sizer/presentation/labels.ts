@@ -167,7 +167,7 @@ export function labels(fa: boolean) {
     CONFLICTING_SPECIFICATION: t('Conflicting inputs. Check model df, O/E, hazard ratio, counts and provenance.', 'ورودی‌ها ناسازگارند. درجهٔ آزادی، نسبت O/E، نسبت مخاطره، تعداد و منشأ را بررسی کنید.'),
   };
   return { t, fields, method, unit, state, origin,
-    notice: t('Experimental calculation · Validation pending. Not a sample size recommendation.', 'محاسبهٔ آزمایشی؛ اعتبارسنجی کامل نشده است. نتیجه توصیهٔ حجم نمونه نیست.'),
+    notice: t('Scientific validation is pending. Not a sample size recommendation.', 'اعتبارسنجی علمی هنوز کامل نشده است. نتیجه توصیهٔ حجم نمونه نیست.'),
     example: t('Includes synthetic example inputs.', 'شامل ورودی‌های مثال ساختگی است.'),
     available: t('Available count', 'تعداد موجود'),
     passes: t('Meets this criterion only', 'فقط این معیار را برآورده می‌کند'),

@@ -1,4 +1,4 @@
-// Exercise the real development UI with synthetic aggregate data, not a mock engine.
+// Exercise the development and production UI with synthetic aggregate data, not a mock engine.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
@@ -102,6 +102,9 @@ export async function checkWorkspace(page) {
   assert.equal(await field('population').inputValue(), '۱۰۰۰');
   const en = await download('Report · TXT', 'report-en.txt');
   assert.ok(en.includes('Boundary: 278 respondents') && en.includes('Estimate') && en.includes(digest));
+  for (const text of [en, fa]) assert.doesNotMatch(text, /آزمایشی|پیش‌نمایش|local preview|experimental/i);
+  assert.match(fa, /اعتبارسنجی علمی/);
+  assert.match(en, /Scientific validation is pending/);
   await button('Expert').click();
   assert.equal(await button('Expert').getAttribute('aria-pressed'), 'true');
   await ui.locator('.sz-row:has(#sz-proportion) select').selectOption('sensitivity');

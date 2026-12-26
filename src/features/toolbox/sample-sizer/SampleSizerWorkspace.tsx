@@ -8,6 +8,8 @@ import { download } from './application/files';
 import { initialPlan, review, runPlan, type Plan, type PlanRun } from './application/plan';
 import { labels } from './presentation/labels';
 import { planCopy } from './presentation/planCopy';
+import { Info } from 'lucide-react';
+import { StepNavigation } from './presentation/StepNavigation';
 import { PlanSteps } from './presentation/PlanSteps';
 import { Results } from './presentation/Results';
 import './presentation/workspace.css';
@@ -18,6 +20,8 @@ export default function SampleSizerWorkspace() {
   const copy = labels(fa);
   const [plan, setPlan] = useState(() => initialPlan());
   const [step, setStep] = useState(1);
+  const [visited, setVisited] = useState(() => new Set([1]));
+  const number = new Intl.NumberFormat(fa ? 'fa-IR' : 'en').format;
   const [quick, setQuick] = useState(false);
   const [run, setRun] = useState<PlanRun | null>(null);
   const [busy, setBusy] = useState(false);
@@ -26,9 +30,13 @@ export default function SampleSizerWorkspace() {
   const heading = useRef<HTMLHeadingElement>(null);
   const generation = useRef(0);
   const { state, issues } = review(plan);
-  function go(next: number) {
+  function go(next: number, reset = false) {
+    setVisited(previous => reset ? new Set([next]) : new Set(previous).add(next));
     setStep(next);
-    requestAnimationFrame(() => { heading.current?.focus(); heading.current?.scrollIntoView({ block: 'start' }); });
+    requestAnimationFrame(() => {
+      heading.current?.focus({ preventScroll: true });
+      heading.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
   }
   function invalidate() {
     generation.current++;
@@ -55,7 +63,7 @@ export default function SampleSizerWorkspace() {
       if (!next) return setError('file');
       if (window.confirm(t('Replace the current plan? Results are not imported.', 'طرح فعلی جایگزین شود؟ نتیجه‌ای وارد نمی‌شود.'))) {
         change(next);
-        go(11);
+        go(11, true);
       }
     } catch { if (id === generation.current) setError('file'); }
     finally { if (id === generation.current) setBusy(false); }
@@ -74,16 +82,17 @@ export default function SampleSizerWorkspace() {
     } catch { if (id === generation.current) setError('run'); }
     finally { if (id === generation.current) setBusy(false); }
   }
-  const fix = <button onClick={() => go(11)}>{steps[10]} · {issues.length}</button>;
+  const fix = <button onClick={() => go(11)}>{steps[10]} · {number(issues.length)}</button>;
   return <div className={fa ? 'font-fa' : ''} dir={fa ? 'rtl' : 'ltr'}>
     <SiteHeader compact />
     <main id="sizer-workspace" lang={language} dir={fa ? 'rtl' : 'ltr'}>
       <div className="sz-masthead">
-        <p dir="ltr">RESEARCH TOOLS &nbsp; / &nbsp; {fa ? 'پیش‌نمایش محلی' : 'LOCAL PREVIEW'}</p>
+        <p className="sz-kicker">{t('Research tools', 'ابزارهای پژوهشی')}</p>
         <h1>{t('Questionnaire & SEM Sample Sizer', 'تعیین حجم نمونه برای پرسشنامه و مدل‌سازی معادلات ساختاری')}</h1>
-        <p>{copy.notice}</p>
+        <p className="sz-intro">{t('Plan a study or assess an available sample for a survey, questionnaire or structural equation model.', 'برای پیمایش، مطالعات پرسشنامه‌ای و مدل‌سازی معادلات ساختاری، مطالعه طراحی کنید یا نمونهٔ موجود را بسنجید.')}</p>
+        <p className="sz-notice"><Info size={18} aria-hidden="true" />{copy.notice}</p>
       </div>
-      <div className="sz-actions justify-between">
+      <div className="sz-actions sz-toolbar justify-between">
         <div className="sz-switch" role="group" aria-label={t('Workspace', 'فضای کاری')}>
           <button id="sz-planner" aria-pressed={!quick} onClick={() => {
             if (quick && window.confirm(t('Leave the quick check and discard its inputs?', 'از بررسی سریع خارج شوید؟ ورودی‌های بررسی سریع پاک می‌شوند.'))) setQuick(false);
@@ -97,7 +106,7 @@ export default function SampleSizerWorkspace() {
           <button id="plan-open" disabled={busy} onClick={() => picker.current?.click()}>{t('Open project', 'باز کردن پروژه')}</button>
           <button id="plan-save" onClick={save}>{t('Save inputs · JSON', 'ذخیرهٔ ورودی‌ها · JSON')}</button>
           <button onClick={() => {
-            if (window.confirm(t('Discard this plan and its results?', 'طرح و نتایج آن پاک شوند؟'))) { change(initialPlan()); go(1); }
+            if (window.confirm(t('Discard this plan and its results?', 'طرح و نتایج آن پاک شوند؟'))) { change(initialPlan()); go(1, true); }
           }}>{t('New plan', 'طرح جدید')}</button>
         </div>}
       </div>
@@ -105,27 +114,23 @@ export default function SampleSizerWorkspace() {
       <div hidden={quick}>
         {error && <p className="sz-error" role="alert">{error === 'run' ? copy.state.EXECUTION_FAILED : t('Invalid project. Check values, text and file format (project v1, up to 64 KiB).', 'پروژه نامعتبر است. مقادیر، متن و قالب فایل را بررسی کنید (نسخهٔ ۱ پروژه، حداکثر ۶۴ کیبی‌بایت).')}</p>}
         <div className="sz-layout">
-          <nav className="sz-nav" aria-label={t('Study steps', 'مراحل مطالعه')}>
-            {steps.map((name, i) => {
-              const blocked = issues.some(item => item.step === i + 1);
-              return <button key={i} data-step={i + 1} aria-current={step === i + 1 ? 'step' : undefined} onClick={() => go(i + 1)}>
-                <bdi>{i + 1}</bdi><span>{name}</span>{blocked && <span className="sz-pending" title={t('Needs review', 'نیاز به بازبینی')}>!</span>}
-              </button>;
-            })}
-          </nav>
+          <StepNavigation key={step} fa={fa} step={step} steps={steps} issues={issues} visited={visited} hasRun={!!run} go={go} />
           <section className="sz-panel sz-stage" aria-labelledby="plan-heading" data-screen={step}>
-            <h2 ref={heading} tabIndex={-1} id="plan-heading"><bdi>{step} / {steps.length}</bdi> · {steps[step - 1]}</h2>
+            <h2 ref={heading} tabIndex={-1} id="plan-heading">
+              <span>{t(`Step ${number(step)} of ${number(steps.length)}`, `مرحلهٔ ${number(step)} از ${number(steps.length)}`)}</span>
+              {steps[step - 1]}
+            </h2>
             {step <= 10 && <PlanSteps fa={fa} step={step} plan={plan} change={change} go={go} />}
             {step === 11 && <>
               <div className={issues.length ? 'sz-note' : 'sz-score'} data-review={state}>
-                <strong>{issues.length ? t('Resolve these points before running.', 'پیش از محاسبه موارد زیر را بررسی کنید.') : t('Inputs ready for an experimental check, not scientific approval.', 'ورودی‌ها برای محاسبهٔ آزمایشی آماده‌اند؛ این تأیید علمی نیست.')}</strong>
-                <p><code dir="ltr">{state}</code></p>
+                <strong>{issues.length ? t('Resolve these points before running.', 'پیش از محاسبه موارد زیر را بررسی کنید.') : t('Inputs are ready for calculation. This does not establish scientific validity.', 'ورودی‌ها برای محاسبه آماده‌اند. این بررسی به‌معنای تأیید علمی نیست.')}</strong>
+                {(state === 'INSUFFICIENT_INFORMATION' || state === 'ENGINE_UNSUPPORTED') && <p>{copy.state[state]}</p>}
               </div>
               {issues.map(({ step, code, index }, i) => <button key={i} data-issue={code} className="sz-fix" onClick={() => go(step)}>
-                {step} · {steps[step - 1]} {index !== undefined && `(${index + 1})`} — {issue[code]}</button>)}
+                {number(step)} · {steps[step - 1]} {index !== undefined && `(${number(index + 1)})`} — {issue[code]}</button>)}
               <p>{plan.population} · {label[plan.stage]} · {label[plan.decision]} · {label[plan.sampling]} · {label[plan.sharing]}</p>
               {plan.objectives.map((o, i) => <div key={i} className="sz-block">
-                <h3>{i + 1} · {o.goal && goal[o.goal]} · {o.topic}</h3>
+                <h3>{number(i + 1)} · {o.goal && goal[o.goal]} · {o.topic}</h3>
                 {o.draft && <><p>{copy.method[o.draft.method].title}</p><p>{copy.method[o.draft.method].scope}</p>
                   <p>{Object.entries(o.draft.entries).map(([key, v]) => `${key}: ${v.text || '—'} (${v.text ? copy.origin[v.origin] : copy.origin.unknown})`).join(' · ')}</p>
                   <p>{copy.available}: {o.draft.available || '—'} · {o.reference}</p></>}

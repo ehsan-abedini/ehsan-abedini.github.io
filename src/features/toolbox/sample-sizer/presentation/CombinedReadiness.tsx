@@ -34,7 +34,7 @@ export function CombinedReadiness({ fa }: { fa: boolean }) {
     </fieldset>
     <div className="sz-note" role="status" data-state={state}>
       <strong>{unchecked.length ? t(`Areas still to document: ${unchecked.length}`, `موارد باقی‌مانده برای مستندسازی: ${unchecked.length}`)
-        : t('All areas marked. The study values have not been supplied. This preview has no engine for the combined model.', 'همهٔ موارد علامت خورده‌اند، اما مقادیر پژوهش وارد نشده‌اند. این پیش‌نمایش موتور لازم برای مدل ترکیبی را ندارد.')}</strong>
+        : t('All areas marked. The study values have not been supplied. Calculation is not supported for this combined model.', 'همهٔ موارد علامت خورده‌اند، اما مقادیر پژوهش وارد نشده‌اند. محاسبه برای این مدل ترکیبی پشتیبانی نمی‌شود.')}</strong>
       <p>{t('No number will be issued, and a simpler test will not be substituted.', 'عددی صادر نمی‌شود و آزمون ساده‌تری جایگزین این مدل نخواهد شد.')}</p>
       <code dir="ltr">{state}</code>
     </div>
