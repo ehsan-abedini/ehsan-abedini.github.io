@@ -37,8 +37,8 @@ export function planCopy(fa: boolean) {
     t('How far apart are paired measurements?', 'دو اندازه‌گیری زوجی چقدر اختلاف دارند؟'), '', t('Can we obtain enough responses?', 'می‌توانیم پاسخ کافی بگیریم؟')];
   type Option = (typeof options)[keyof typeof options][number];
   const label: Record<Option, string> = {
-    '': t('Not yet specified', 'هنوز مشخص نیست'), guided: t('Guide me through my study', 'مرا در طراحی پژوهش راهنمایی کن'),
-    expert: t('I know my statistical method', 'روش آماری را می‌دانم'), review: t('Review an available sample', 'ارزیابی نمونهٔ موجود'),
+    '': t('Not yet specified', 'هنوز مشخص نیست'), guided: t('Start with a question', 'از پرسش پژوهش شروع می‌کنم'),
+    expert: t('I know my method', 'روش آماری را می‌دانم'), review: t('I have a sample', 'نمونهٔ مشخصی دارم'),
     feasibility: t('Feasibility assessment', 'امکان‌سنجی'), 'after-pilot': t('After a pilot', 'پس از مطالعهٔ مقدماتی'),
     fixed: t('Fixed invitation count', 'تعداد ثابت دعوت'), waves: t('Adaptive waves', 'موج‌های تطبیقی'),
     quota: t('Stop at quota', 'توقف با تکمیل سهمیه'), outcomes: t('Stop based on outcomes', 'توقف وابسته به نتایج'),
@@ -48,7 +48,7 @@ export function planCopy(fa: boolean) {
     completed: t('Data collection completed', 'گردآوری تمام شده است'), existing: t('Existing data only', 'فقط داده‌های موجود'),
     yes: t('Yes', 'بله'), no: t('No', 'خیر'), size: t('Plan a sample size', 'برنامه‌ریزی حجم نمونه'),
     available: t('Evaluate a fixed count', 'بررسی تعداد ثابت'), compare: t('Compare scenarios', 'مقایسهٔ سناریوها'),
-    precision: t('Achievable precision', 'دقت قابل دستیابی'), detectable: t('Minimum detectable effect · unsupported', 'حداقل اثر قابل تشخیص · پشتیبانی نمی‌شود'),
+    precision: t('Achievable precision', 'دقت قابل دستیابی'), detectable: t('Minimum detectable effect · opens separately', 'حداقل اثر قابل تشخیص · ابزار مستقل'),
     pilot: t('Pilot study', 'مطالعهٔ مقدماتی'), future: t('Plan a future study', 'طراحی مطالعهٔ آینده'),
     paper: t('Similar study', 'مقالهٔ مشابه'), historical: t('Historical data', 'داده‌های تاریخی'), secondary: t('Secondary data', 'داده‌های ثانویه'),
     frame: t('Population frame', 'چارچوب جامعه'), theory: t('Theory', 'مدل نظری'), none: t('None', 'هیچ‌کدام'),
@@ -90,7 +90,10 @@ export function planCopy(fa: boolean) {
     available: t('Enter the available count for this decision.', 'برای این تصمیم تعداد موجود لازم است.'), power: t('Do not derive power from an effect observed in this study. Justify an external planning effect.', 'از اثر مشاهده‌شده در همین مطالعه توان نسازید. اثر مستقل موردنظر را توجیه کنید.'),
     role: t('Identify a primary objective.', 'یک هدف اصلی مشخص کنید.'), multi: t('Add a second objective or exit multi-objective mode.', 'هدف دوم را بیفزایید یا از حالت چندهدفه خارج شوید.'),
     joint: t('Only separate marginal criteria can be combined here. Joint success, multiplicity and ordered testing need a separate model.', 'فقط معیارهای حاشیه‌ای جداگانه قابل ترکیب‌اند. موفقیت مشترک، تعدد آزمون‌ها و آزمون ترتیبی مدل جدا می‌خواهند.'),
-    compatible: t('Confirm populations, units and marginal requirements. A shared cohort needs identical available counts.', 'جامعه، واحدها و الزامات حاشیه‌ای را تأیید کنید. تعداد موجود برای افراد مشترک باید یکسان باشد.'),
+    compatible: t('Confirm the populations, units and separate marginal criteria.', 'جامعه، واحدها و معیارهای حاشیه‌ای جداگانه را تأیید کنید.'),
+    sharedCount: t('For a shared cohort, match the available count to objective 1. If optional, leave it blank for all objectives or fill it for all.', 'برای افراد مشترک، تعداد موجود را با هدف اول تطبیق دهید. اگر اختیاری است، برای همهٔ اهداف خالی بگذارید یا برای همه وارد کنید.'),
+    externalEvidence: t('For a power criterion at this study stage, identify independent evidence. Choosing “None” cannot support it.', 'برای بررسی توان در این مرحله، شواهد مستقل را مشخص کنید. گزینهٔ «هیچ‌کدام» برای این محاسبه کافی نیست.'),
+    externalSource: t('Cite a source for the planning effect independent of this study’s outcomes.', 'منبع اندازهٔ اثر را که مستقل از نتایج این مطالعه است ثبت کنید.'),
     unit: t('No aggregation across groups, pairs, events, invitations, clusters or finite populations.', 'تجمیع برای گروه، جفت، رخداد، دعوت، خوشه یا جامعهٔ محدود پشتیبانی نمی‌شود.'),
     fieldwork: t('Choose whether to model invitations.', 'نیاز به مدل‌سازی دعوت را تعیین کنید.'), invites: t('Check invitation capacity, response probability and assurance.', 'ظرفیت دعوت، احتمال پاسخ و احتمال موفقیت هدف را بررسی کنید.'),
     invitationScope: t('Invitation conversion requires a single independent respondent pool and prospective recruitment.', 'تبدیل به دعوت نیاز به یک مجموعهٔ واحد از افراد مستقل و جذب آینده‌نگر دارد.'),

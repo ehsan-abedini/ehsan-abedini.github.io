@@ -27,13 +27,30 @@ export function reportCopy(fa: boolean) {
   };
 }
 
+export function countContext(record: RunRecord, fa: boolean) {
+  const { specification, result } = record;
+  if (!specification || result.state !== 'BOUNDARY_CHECKED') return '';
+  const { method, inputs } = specification.study;
+  const { t } = labels(fa);
+  const factor = method === 'two-means' ? 2 : method === 'rare-union' ? inputs.groups?.value :
+    method === 'cluster-mean' ? inputs.clusterSize?.value : null;
+  if (!factor) return '';
+  const text = method === 'cluster-mean' ? t('People across equal clusters', 'کل افراد در خوشه‌های هم‌اندازه') :
+    method === 'two-means' ? t('Total for two equal groups', 'مجموع دو گروه هم‌اندازه') :
+      t('Total if equal groups are disjoint', 'مجموع در صورت مجزا و هم‌اندازه بودن گروه‌ها');
+  // Keep the equation in one LTR run in RTL text, including Word and TXT.
+  const equation = `${result.n} × ${factor} = ${result.n * factor}`;
+  return `${text}: ${fa ? `\u200e${equation}\u200e` : equation}`;
+}
+
 export function boundary(record: RunRecord | undefined, fa: boolean) {
   const copy = labels(fa);
   if (!record) return copy.t('Not run', 'اجرا نشد');
   const { result, manifest, verification } = record;
   if (result.state !== 'BOUNDARY_CHECKED' || !manifest.executed) return copy.state[result.state];
   const assessment = result.atAvailable === null ? '' : ` · ${copy.available}: ${record.specification?.request.available} (${verification.assessment})`;
-  return `${result.n} ${copy.unit[manifest.executed.unit]}${assessment}`;
+  const context = countContext(record, fa);
+  return `${result.n} ${copy.unit[manifest.executed.unit]}${context ? ` · ${context}` : ''}${assessment}`;
 }
 
 export function resources(run: PlanRun, fa: boolean) {
@@ -54,7 +71,7 @@ export function narrative(record: RunRecord, fa: boolean) {
   const { specification, result, manifest, verification } = record;
   const copy = labels(fa);
   const { t } = copy;
-  const lines = ['Questionnaire & SEM Sample Sizer', copy.notice,
+  const lines = [t('Sample size planner', 'برآورد حجم نمونه'), copy.notice,
     `${copy.state[result.state]} [${result.state}]`];
   if (!specification) return lines.join('\n');
   const { study, request } = specification;
@@ -79,6 +96,8 @@ export function narrative(record: RunRecord, fa: boolean) {
   if (result.state === 'BOUNDARY_CHECKED') {
     const { n, achieved, previous, atAvailable, meets, expectedInvitations, discrepancy } = result;
     lines.push(`${t('Boundary', 'مرز')}: ${n} ${unit}`, `n = ${n}: ${achieved}`);
+    const context = countContext(record, fa);
+    if (context) lines.push(context);
     if (previous !== null) lines.push(`n = ${n - 1}: ${previous}`);
     else lines.push(t('At lower search limit; no smaller count tested.', 'در حد پایین جست‌وجو؛ تعداد کمتر ارزیابی نشد.'));
     if (atAvailable !== null) lines.push(`${copy.available}: ${atAvailable} — ${meets ? copy.passes : copy.fails}`);

@@ -47,8 +47,8 @@ export const GADGETS = [
   },
   {
     id: 'sample-sizer',
-    titleEn: 'Questionnaire & SEM Sample Sizer',
-    titleFa: 'تعیین حجم نمونه برای پرسشنامه و مدل‌سازی معادلات ساختاری',
+    titleEn: 'Sample size planner',
+    titleFa: 'برآورد حجم نمونه',
     categoryEn: 'Psychometrics & SEM',
     categoryFa: 'سنجش و معادلات ساختاری',
     purposeEn: 'Plan sample size or assess an available sample for surveys, questionnaire studies, CFA and SEM.',
@@ -58,9 +58,9 @@ export const GADGETS = [
     theoryFa:
       'انتخاب معیار دقت، توان یا کیفیت برآورد متناسب با پرسش پژوهش، مدل اندازه‌گیری و طرح نمونه‌گیری.',
     deliverableEn:
-      'Compare scenarios and export reports with assumptions and limitations. Scientific validation is pending.',
+      'Compare scenarios and export reports with assumptions and limitations.',
     deliverableFa:
-      'مقایسهٔ سناریوها و دریافت گزارش همراه با مفروضات و محدودیت‌ها. اعتبارسنجی علمی هنوز کامل نشده است.',
+      'مقایسهٔ سناریوها و دریافت گزارش همراه با مفروضات و محدودیت‌ها.',
     icon: Layers,
   },
   {

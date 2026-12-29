@@ -64,7 +64,7 @@ export function Results({ fa, step, run }: { fa: boolean; step: number; run: Pla
   }
   if (step < 13) return null;
   return <>
-    <div className="sz-note"><p>{copy.notice}</p><p>{words.pass}</p>
+    <div className="sz-note"><p>{copy.caution}</p><p>{words.pass}</p>
       {records.some(r => r.verification.containsExample) && <strong>{copy.example}</strong>}
     </div>
     {step === 13 && <>

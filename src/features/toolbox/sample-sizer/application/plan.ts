@@ -88,7 +88,7 @@ export function sampleFor(method: Method) {
 export const MAX_OBJECTIVES = 8;
 export type IssueCode = 'population' | 'model' | 'structure' | 'stopping' | 'capacity' | 'stage' | 'interim' | 'posthoc' | 'decision' | 'aim' | 'confirm' | 'instrument' |
   'scale' | 'sharing' | 'sampling' | 'incompatible' | 'inputs' | 'invalid' | 'available' | 'power' | 'role' |
-  'multi' | 'joint' | 'compatible' | 'unit' | 'fieldwork' | 'invites' | 'invitationScope' | 'case' | 'unsupported' | 'efa' |
+  'multi' | 'joint' | 'compatible' | 'sharedCount' | 'externalSource' | 'externalEvidence' | 'unit' | 'fieldwork' | 'invites' | 'invitationScope' | 'case' | 'unsupported' | 'efa' |
   'source' | 'evidence' | 'closeFit' | 'discovery' | 'reviewMode' | 'questionnaire';
 export type Issue = { step: number; code: IssueCode; index?: number };
 
@@ -160,8 +160,11 @@ export function review(p: Plan) {
         (p.instrument !== 'none' && !['recruitment', 'logrank'].includes(method) && p.scale !== (categorical ? 'binary' : 'continuous'))) flag(4, 'scale', index);
     if (p.decision === 'precision' && protocol.direction !== '<=') flag(2, 'decision', index);
     if (method === 'recruitment' && (p.stopping !== 'fixed' || (retrospective && p.decision !== 'future'))) flag(10, 'stopping', index);
-    if ((retrospective || p.stage === 'ongoing') && protocol.criterion === 'test-power' &&
-        (!p.independentEffect || !reference.trim() || !p.evidence.some(e => e !== 'none'))) flag(2, 'power', index);
+    if ((retrospective || p.stage === 'ongoing') && protocol.criterion === 'test-power') {
+      if (!p.evidence.some(e => e !== 'none') && !issues.some(i => i.code === 'externalEvidence')) flag(2, 'externalEvidence');
+      if (!reference.trim() && !issues.some(i => i.code === 'source' && i.index === index)) flag(8, 'externalSource', index);
+      if (!p.independentEffect && !issues.some(i => i.code === 'power')) flag(8, 'power');
+    }
     if (multiple && (protocol.unit !== 'respondents' || p.sampling !== 'iid')) flag(9, 'unit', index);
     if (p.fieldwork === 'plan' && protocol.unit !== 'respondents') flag(10, 'invitationScope', index);
     const request = prepare(draft);
@@ -181,7 +184,10 @@ export function review(p: Plan) {
     if ((['available', 'precision', 'review'].includes(p.decision) || (goal === 14 && method !== 'recruitment')) && request.request.available === null) flag(8, 'available', index);
     packets.push(request);
   });
-  if (multiple && p.sharing === 'shared' && new Set(packets.map(r => r.request.available)).size > 1) flag(5, 'compatible');
+  if (multiple && p.sharing === 'shared' && packets.length === p.objectives.length) {
+    const mismatch = packets.findIndex(r => r.request.available !== packets[0].request.available);
+    if (mismatch !== -1) flag(8, 'sharedCount', mismatch);
+  }
   const state = issues.some(i => i.code === 'case') ? 'INSUFFICIENT_INFORMATION' :
     issues.some(i => ['unsupported', 'closeFit', 'efa', 'joint', 'incompatible', 'unit'].includes(i.code)) ? 'ENGINE_UNSUPPORTED' :
     issues.length ? 'INSUFFICIENT_INFORMATION' : 'READY_FOR_EXPERIMENT';
