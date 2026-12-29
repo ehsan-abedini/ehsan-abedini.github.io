@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { fromPacket, numberFromText, prepare } from '../src/features/toolbox/sample-sizer/application/draft.ts';
 import { assessCombinedStudy, combinedRequirements, makeStudy, MAX_BYTES, packet, type Values } from '../src/features/toolbox/sample-sizer/scientific-core/contracts.ts';
 import { execute } from '../src/features/toolbox/sample-sizer/scientific-core/execute.ts';
-import { narrative } from '../src/features/toolbox/sample-sizer/presentation/report.ts';
+import { boundary, countContext, narrative } from '../src/features/toolbox/sample-sizer/presentation/report.ts';
+import { correlationPrecision } from '../src/features/toolbox/sample-sizer/application/correlationPrecision.ts';
 import { parseRequest } from '../src/features/toolbox/sample-sizer/scientific-core/parseRequest.ts';
 import type { Method } from '../src/features/toolbox/sample-sizer/scientific-core/registry.ts';
 
@@ -40,6 +41,38 @@ for (const [method, boundary, unit] of [
     }
   });
 }
+
+test('group and cluster totals are conditional context, not a replacement for the boundary unit', async () => {
+  for (const [method, total] of [['two-means', '99 × 2 = 198'], ['rare-union', '615 × 2 = 1230'], ['cluster-mean', '24 × 20 = 480']] as const) {
+    const record = await execute(example(method));
+    for (const fa of [false, true]) {
+      const line = countContext(record, fa);
+      assert.ok(line.endsWith(fa ? `\u200e${total}\u200e` : total));
+      assert.ok(narrative(record, fa).includes(line));
+      assert.ok(boundary(record, fa).includes(line));
+      if (method === 'rare-union') assert.match(line, fa ? /در صورت مجزا/ : /if equal groups are disjoint/);
+    }
+  }
+  assert.equal(countContext(await execute(example('wilson')), false), '');
+  assert.equal(countContext(await execute(example('two-means', { effect: .0001 })), false), '');
+});
+
+test('Pearson precision rejects invalid inputs and abstains on an indistinguishable width', () => {
+  const base = { rho: -.3, confidence: .95, width: .2, n: 320 };
+  for (const edit of [{ rho: 1 }, { rho: null }, { confidence: 95 }, { confidence: NaN }, { n: 3 },
+    { n: 4.5 }, { n: 100001 }, { width: 0 }, { width: Infinity }, { width: null, n: null }]) {
+    assert.equal(correlationPrecision({ ...base, ...edit }).state, 'INVALID');
+  }
+  const check = correlationPrecision({ ...base, width: null });
+  assert.equal(check.state, 'FIXED');
+  assert.ok(check.available);
+  for (const delta of [-1e-13, 0, 1e-13]) {
+    const result = correlationPrecision({ ...base, width: check.available.width + delta });
+    assert.equal(result.state, 'INCONCLUSIVE');
+    assert.equal(result.available?.count, 320);
+    assert.ok(!('current' in result));
+  }
+});
 
 test('the demo and both reports distinguish simple division from assurance and suppress inconclusive counts', async () => {
   const bytes = readFileSync(new URL('../validation/examples/recruitment.json', import.meta.url));

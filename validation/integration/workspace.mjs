@@ -55,8 +55,60 @@ export async function checkWorkspace(page) {
   await checkPlanner(page, ui, fits);
   assert.deepEqual(await storage(), initial);
   await field('quick').click();
+  assert.equal(await ui.locator('#plan-open').count(), 1);
+  assert.equal(await field('effect').isVisible(), true);
+  await field('precision').click();
+  const focus = id => page.waitForFunction(key => document.activeElement.id === key, id);
+  const precision = ui.locator('#precision-rho');
+  const calculate = () => ui.locator('form:visible button[type=submit]').click();
+  await focus('precision-title');
+  await calculate();
+  await focus('precision-rho');
+  await precision.fill('−۰٫۳');
+  await ui.locator('#precision-confidence').fill('۰٫۹۵');
+  await calculate();
+  await focus('precision-width');
+  assert.match(await ui.locator('#precision-width-help').innerText(), /عرض هدف یا تعداد زوج‌های کامل را وارد کنید/);
+  assert.match(await ui.locator('#precision-n-help').innerText(), /عرض هدف یا تعداد زوج‌های کامل را وارد کنید/);
+  await ui.locator('#precision-width').fill('۰٫۲');
+  await ui.locator('#precision-n').fill('۳۰۰');
+  await calculate();
+  await focus('precision-result');
+  assert.equal(await ui.locator('[data-precision-count]').innerText(), '320');
+  assert.match(await ui.locator('[data-precision]').innerText(), /عرض از هدف بیشتر است/);
+  const score = ui.locator('[data-precision] .sz-score');
+  const bounds = score.locator('[data-interval]');
+  assert.equal(await bounds.innerText(), '[-0.39660, -0.19683]');
+  // A bidi run can produce several adjacent rectangles on the same line.
+  assert.ok(await bounds.evaluate(el => {
+    const rects = [...el.getClientRects()];
+    return rects.length > 0 && rects.every(r => r.top < rects[0].bottom && r.bottom > rects[0].top);
+  }), 'Planning interval wraps to a second line');
+  assert.match(await score.innerText(), /0\.19976[\s\S]*0\.20007/);
+  await score.locator('summary').click();
+  assert.match(await score.locator('details').innerText(), /-0\.3965952[\s\S]*0\.19976096[\s\S]*0\.20007492/);
+  await fits();
+  await precision.fill('.99');
+  await ui.locator('#precision-width').fill('.00025');
+  await calculate();
+  const widths = (await score.locator('[data-width]').allInnerTexts()).map(Number);
+  assert.ok(widths[0] < .00025 && widths[1] > .00025, 'Rounded widths must still distinguish adjacent counts');
+  await precision.fill('−۰٫۳');
+  await ui.locator('#precision-width').fill('');
+  assert.equal(await ui.locator('[data-precision-count]').count(), 0);
+  await calculate();
+  await ui.locator('[data-precision="FIXED"]').waitFor();
+  await ui.locator('#precision-width').fill('.0001');
+  await calculate();
+  await ui.locator('[data-precision="OUTSIDE"]').waitFor();
+  assert.equal(await ui.locator('[data-precision-count]').count(), 0);
+  await ui.locator('[data-precision] > button').click();
+  await focus('sz-precision');
+  assert.equal(await field('method').inputValue(), '');
+  console.log('PASS Pearson precision: focus, Persian input, fixed count, ceiling, stale output and return');
   const checkFitGuidance = async copy => {
     await choose('overall-fit');
+    assert.equal(await field('effect').count(), 0);
     const guidance = ui.getByRole('status');
     assert.equal(await guidance.getAttribute('data-state'), 'ENGINE_UNSUPPORTED');
     assert.match(await guidance.innerText(), copy);
@@ -75,6 +127,12 @@ export async function checkWorkspace(page) {
   await cleared();
   await ui.locator('.sz-row:has(#sz-proportion) select').selectOption('estimate');
   await check(278, 'FAIL');
+  assert.match(await summary.locator('.sz-caution').innerText(), /اعتبارسنجی علمی.*نه برای تعیین نهایی حجم نمونه/);
+  await field('planner').click();
+  await ui.locator('[data-screen="1"]').waitFor();
+  await field('quick').click();
+  assert.equal(await field('available').inputValue(), '۲۷۷');
+  await outcome('BOUNDARY_CHECKED');
   await summary.locator('summary').click();
   await fits();
   const requestText = await download('ذخیرهٔ درخواست · JSON', 'request.json');
@@ -111,11 +169,19 @@ export async function checkWorkspace(page) {
   await cleared();
   await field('available').fill('٢٧٨');
   await check(278, 'PASS');
+  assert.match(await summary.locator('.sz-caution').innerText(), /Scientific validation is pending.*not as a final sample size recommendation/);
+  const originalViewport = page.viewportSize();
+  await page.setViewportSize({ width: 360, height: 390 });
   await field('confidence').fill('۹۵٪');
   await cleared();
   await submit();
   assert.match(await ui.getByRole('alert').innerText(), /OUTSIDE_DOMAIN/);
   assert.equal(await field('confidence').evaluate(el => el === document.activeElement), true);
+  for (const key of ['confidence', 'confidence-help']) {
+    const box = await field(key).boundingBox();
+    assert.ok(box && box.y >= 0 && box.y + box.height <= 390, `Keep ${key} visible in a short viewport`);
+  }
+  await page.setViewportSize(originalViewport);
   assert.equal(await button('Save request · JSON').count(), 0);
   page.once('dialog', d => d.dismiss());
   await button('Clear inputs').click();
@@ -165,6 +231,8 @@ export async function checkWorkspace(page) {
   await button('Load example').click();
   await check(615);
   assert.match(await summary.innerText(), /respondents per group/);
+  assert.match(await summary.innerText(), /615 × 2 = 1230/);
+  assert.match(await download('Report · TXT', 'report-en.txt'), /Total if equal groups are disjoint: 615 × 2 = 1230/);
   await choose('latent-correlation');
   await button('Load example').click();
   await field('available').fill('6');
@@ -195,6 +263,7 @@ export async function checkWorkspace(page) {
   await checkFitGuidance(/Close fit is not calculated\. Exact-fit power is a different question/);
   assert.equal(await button('Save request · JSON').count(), 0);
   await choose('combined');
+  assert.equal(await field('effect').count(), 0);
   const gate = ui.getByRole('status');
   assert.equal(await gate.getAttribute('data-state'), 'INSUFFICIENT_INFORMATION');
   const boxes = ui.getByRole('checkbox');
@@ -216,7 +285,8 @@ export async function checkWorkspace(page) {
   await field('quick').click();
   await field('method').waitFor();
   assert.equal(await field('method').inputValue(), '');
-  await choose('srs-fpc');
+  await ui.locator('.sz-shortcuts button').first().click();
+  assert.equal(await field('method').inputValue(), 'srs-fpc');
   assert.equal(await field('population').inputValue(), '');
   console.log('PASS workspace: bilingual UI, five criteria, reports, replay, imports, edit race, overall-fit guidance, CASE-028, storage and request checks');
 }

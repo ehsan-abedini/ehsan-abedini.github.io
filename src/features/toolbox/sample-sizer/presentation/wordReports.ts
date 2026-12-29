@@ -24,7 +24,7 @@ export function makeReport(kind: Template, { fa, run, variants, replays, include
   const heading = (value: string) => text(value, 'Heading1');
   const note = (value: string) => text(value, 'Note');
   const flag = (value: string) => text(value, 'Alert');
-  note(t('Questionnaire & SEM Sample Sizer', 'تعیین حجم نمونه برای پرسشنامه و مدل‌سازی معادلات ساختاری'));
+  note(t('Sample size planner', 'برآورد حجم نمونه'));
   text(words.title[kind], 'Title');
   flag(copy.notice);
   note('PENDING_VALIDATION    •    recommendationAllowed: false');

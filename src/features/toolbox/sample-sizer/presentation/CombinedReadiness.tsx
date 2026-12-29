@@ -7,7 +7,7 @@ type Requirement = typeof combinedRequirements[number];
 export function CombinedReadiness({ fa }: { fa: boolean }) {
   const t = translate(fa);
   const [defined, setDefined] = useState(new Set<Requirement>());
-  const { state, unchecked } = assessCombinedStudy(defined);
+  const { state, unchecked, recommendationAllowed } = assessCombinedStudy(defined);
   const descriptions: Record<Requirement, string> = {
     'effect-contrast': t('Within-hospital paths for each group and the target difference in indirect effects', 'ضرایب مسیر درون‌بیمارستانی هر گروه و تفاوت هدف در اثرهای غیرمستقیم'),
     'ordinal-measurement': t('Item loadings, response thresholds and rare categories', 'بارهای عاملی، آستانه‌های پاسخ و طبقات نادر'),
@@ -32,10 +32,11 @@ export function CombinedReadiness({ fa }: { fa: boolean }) {
         }} />{descriptions[key]}
       </label>)}
     </fieldset>
-    <div className="sz-note" role="status" data-state={state}>
+    <div className="sz-note" role="status" data-state={state} data-validation="PENDING_VALIDATION" data-recommendation-allowed={recommendationAllowed}>
       <strong>{unchecked.length ? t(`Areas still to document: ${unchecked.length}`, `موارد باقی‌مانده برای مستندسازی: ${unchecked.length}`)
         : t('All areas marked. The study values have not been supplied. Calculation is not supported for this combined model.', 'همهٔ موارد علامت خورده‌اند، اما مقادیر پژوهش وارد نشده‌اند. محاسبه برای این مدل ترکیبی پشتیبانی نمی‌شود.')}</strong>
-      <p>{t('No number will be issued, and a simpler test will not be substituted.', 'عددی صادر نمی‌شود و آزمون ساده‌تری جایگزین این مدل نخواهد شد.')}</p>
+      {unchecked.length > 0 && <p>{t('Next, document: ', 'گام بعد، مستندسازی این مورد: ')}{descriptions[unchecked[0]]}</p>}
+      <p>{t('Scientific validation is pending even if all areas are marked. No number will be issued, and a simpler test will not be substituted.', 'حتی با تکمیل همهٔ موارد، اعتبارسنجی علمی هنوز پایان نیافته است. عددی صادر نمی‌شود و آزمون ساده‌تری جایگزین این مدل نخواهد شد.')}</p>
       <code dir="ltr">{state}</code>
     </div>
   </section>;

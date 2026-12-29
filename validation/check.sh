@@ -21,6 +21,8 @@ case "${1:-site}" in
   math)
     python3 -B -c 'import sys, numpy, scipy; print(sys.version.split()[0], numpy.__version__, scipy.__version__); sys.exit(0 if __debug__ else "Enable Python assertions")'
     python3 -B validation/independent-oracles/analytic.py
+    python3 -B validation/independent-oracles/detectable.py
+    python3 -B validation/independent-oracles/correlation_precision.py
     python3 -B validation/independent-oracles/hemming.py -v
     python3 -B validation/independent-oracles/oe.py -v
     ;;

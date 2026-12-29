@@ -1,17 +1,17 @@
-import { ChartNoAxesColumn, Compass, Users } from 'lucide-react';
+import { ArrowRight, ChartNoAxesColumn, Compass, Users } from 'lucide-react';
 import { prepare, start, type Draft } from '../application/draft';
 import { analysisGoals, factorMap, isMethod, MAX_OBJECTIVES, objective, options, routes, sampleFor, selectGoal,
   type Choice, type Goal, type Objective, type Plan } from '../application/plan';
-import { methods } from '../scientific-core/registry';
+import { keysFor, methods } from '../scientific-core/registry';
 import { Assumptions } from './Assumptions';
 import { CombinedReadiness } from './CombinedReadiness';
 import { labels } from './labels';
 import { planCopy } from './planCopy';
 
-type Props = { fa: boolean; step: number; plan: Plan; change: (p: Plan) => void; go: (step: number) => void };
+type Props = { fa: boolean; step: number; plan: Plan; change: (p: Plan) => void; go: (step: number) => void; openEffect: () => void; openPrecision: () => void; reviewed: boolean };
 type Key = Exclude<keyof typeof options, 'role' | 'evidence'>;
 
-export function PlanSteps({ fa, step, plan: p, change, go }: Props) {
+export function PlanSteps({ fa, step, plan: p, change, go, openEffect, openPrecision, reviewed }: Props) {
   const { t, label, goal, example, issue } = planCopy(fa);
   const copy = labels(fa);
   const update = (patch: Partial<Plan>) => change({ ...p, ...patch });
@@ -22,6 +22,7 @@ export function PlanSteps({ fa, step, plan: p, change, go }: Props) {
   const select = (key: Key, name: string) => <label className="sz-field">{name}
     <select id={`plan-${key}`} value={p[key]} onChange={e => {
       const value = e.target.value;
+      if (key === 'decision' && value === 'detectable') return openEffect();
       const patch: Partial<Plan> = { [key]: value };
       if (key === 'stage') { patch.seen = ''; patch.independentEffect = false; }
       if (key === 'sharing' || key === 'sampling') patch.compatible = false;
@@ -63,25 +64,30 @@ export function PlanSteps({ fa, step, plan: p, change, go }: Props) {
   };
   if (step === 1) {
     const modes = {
-      guided: [Compass, t('Start with your research question.', 'از پرسش پژوهش شروع کنید.')],
-      expert: [ChartNoAxesColumn, t('Choose a method and enter assumptions.', 'روش و مفروضات را مشخص کنید.')],
-      review: [Users, t('Check an existing sample against a criterion.', 'نمونه را با معیار موردنظر بسنجید.')],
+      guided: [Compass, t('Use examples to match your question to a statistical method.', 'با کمک مثال‌ها، روش متناسب با پرسش خود را پیدا کنید.'), t('Guide me', 'شروع با راهنما')],
+      expert: [ChartNoAxesColumn, t('Choose your analysis and document its assumptions and sources.', 'روش تحلیل را انتخاب و مفروضات و منابع آن را ثبت کنید.'), t('Set up analysis', 'تنظیم تحلیل')],
+      review: [Users, t('I already have a sample. Document the study and assess its power or precision.', 'تعداد نمونه‌ام مشخص است. می‌خواهم طرح را ثبت کنم و توان یا دقت آن را بسنجم.'), t('Assess sample', 'ارزیابی نمونه')],
     } as const;
-    return <>
-      <p>{t('Choose a starting point. You can revisit any step before running.', 'مسیر شروع را انتخاب کنید. پیش از محاسبه می‌توانید هر مرحله را بازبینی کنید.')}</p>
-      <div className="sz-modes">{options.mode.map(mode => {
-        const [Icon, detail] = modes[mode];
-        return <button key={mode} data-mode={mode} aria-pressed={p.mode === mode} onClick={() => {
-          update({ mode, decision: mode === 'review' ? 'available' : p.decision }); go(2);
-        }}><Icon size={22} aria-hidden="true" /><strong>{label[mode]}</strong><span>{detail}</span></button>;
-      })}</div>
-    <p className="sz-hint">{t('Use aggregate study assumptions only. No participant records or identifying details. Projects, scenarios and reports are not stored by the site. Downloaded files are not encrypted.', 'فقط مفروضات تجمیعی وارد کنید، نه دادهٔ فردی یا مشخصات هویتی. سایت پروژه، سناریو یا گزارش را ذخیره نمی‌کند. فایل‌های دریافتی رمزنگاری نشده‌اند.')}</p>
-    </>;
+    return <div className="sz-modes">{options.mode.map(mode => {
+      const [Icon, detail, action] = modes[mode];
+      return <button key={mode} data-mode={mode} onClick={() => {
+        if (p.mode !== mode) update({ mode, decision: mode === 'review' ? 'available' : p.decision });
+        go(2);
+      }}>
+        <span className="sz-symbol"><Icon size={25} aria-hidden="true" /></span>
+        <strong>{label[mode]}</strong><span>{detail}</span>
+        <span className="sz-link">{action}<ArrowRight size={17} aria-hidden="true" /></span>
+      </button>;
+    })}</div>;
   }
   if (step === 2) return <>
     {select('stage', t('Where is the main study now?', 'مطالعهٔ اصلی در چه مرحله‌ای است؟'))}
     {p.stage === 'ongoing' && select('seen', t('Have interim outcomes been examined?', 'نتایج بین‌مرحله‌ای بررسی شده‌اند؟'))}
     {select('decision', t('What decision will the calculation inform?', 'محاسبه برای چه تصمیمی انجام می‌شود؟'))}
+    {p.decision === 'detectable' && <div className="sz-note">
+      <p>{t('Select another decision for the plan. Detectable effects are calculated separately.', 'برای طرح یک تصمیم دیگر انتخاب کنید. حداقل اثر در ابزار مستقل محاسبه می‌شود.')}</p>
+      <button onClick={openEffect}>{label.detectable}</button>
+    </div>}
     <fieldset><legend>{t('Evidence available', 'شواهد در دسترس')}</legend><div className="sz-tiles">{options.evidence.map(e => <div key={e}>
       {check(`evidence-${e}`, e === 'expert' ? t('Expert judgment', 'نظر متخصص') : label[e], p.evidence.includes(e), on => update({
         evidence: !on ? p.evidence.filter(x => x !== e) : e === 'none' ? ['none'] : [...p.evidence.filter(x => x !== 'none'), e], independentEffect: false,
@@ -110,6 +116,7 @@ export function PlanSteps({ fa, step, plan: p, change, go }: Props) {
         <div className="sz-tiles">{analysisGoals.map(g => <button key={g} data-discover={g} onClick={() => pick(i, g)}>{example[g]}</button>)}</div>
       </div> : o.goal && <>
         <p className="sz-hint">{example[o.goal]}</p>
+        {o.goal === 4 && <button type="button" onClick={openPrecision}>{t('Estimating Pearson r rather than testing it? Open the separate precision tool', 'به‌جای آزمون، قصد برآورد همبستگی پیرسون را دارید؟ ابزار مستقل دقت را باز کنید')}</button>}
         <label className="sz-field">{t('Specific question or method', 'پرسش مشخص یا روش')}
           <select id={`plan-choice-${i}`} value={o.choice} onChange={e => {
             const choice = e.target.value as Choice;
@@ -165,6 +172,7 @@ export function PlanSteps({ fa, step, plan: p, change, go }: Props) {
     <p className="sz-hint">{t('Do not apply a second design effect, finite population correction or response-rate adjustment.', 'اثر طرح، تصحیح جامعهٔ محدود یا تعدیل پاسخ را دوباره اعمال نکنید.')}</p>
   </>;
   if (step === 8) return <>
+    {p.sharing === 'shared' && p.multi && <p className="sz-hint">{issue.sharedCount}</p>}
     {p.objectives.map((o, i) => {
       const draft = o.draft;
       if (!draft) return <button key={i} onClick={() => go(3)}>{issue.aim}</button>;
@@ -173,7 +181,10 @@ export function PlanSteps({ fa, step, plan: p, change, go }: Props) {
         <div className="sz-actions"><button data-example={i} onClick={() => resetDraft(i, draft, true)}>{t('Load example', 'بارگذاری مثال')}</button>
           <button onClick={() => resetDraft(i, draft, false)}>{t('Clear inputs', 'پاک کردن ورودی‌ها')}</button></div>
         {Object.values(draft.entries).some(e => e.origin === 'example') && <p className="sz-note">{copy.example}</p>}
-        <Assumptions fa={fa} prefix={`obj-${i}`} draft={draft} missing={[]} onChange={draft => edit(i, { draft })} />
+        <Assumptions fa={fa} prefix={`obj-${i}`} draft={draft}
+          missing={reviewed ? keysFor(draft.method).filter(k => !draft.entries[k]!.text.trim()) : []}
+          requireCount={['available', 'precision', 'review'].includes(p.decision) || (o.goal === 14 && draft.method !== 'recruitment')}
+          reviewed={reviewed} onChange={draft => edit(i, { draft })} />
         {typeof spec === 'string' && <p className="sz-error">{copy.state[spec]}</p>}
         {text(`ref-${i}`, source, o.reference, reference => edit(i, { reference }))}
       </section>;
@@ -195,7 +206,8 @@ export function PlanSteps({ fa, step, plan: p, change, go }: Props) {
     {(p.fieldwork === 'plan' || p.objectives.some(o => o.choice === 'recruitment')) && select('stopping', t('Stopping rule', 'قاعدهٔ توقف'))}
     {p.fieldwork === 'plan' && <><p>{copy.method.recruitment.scope}</p>
       <p className="sz-hint">{t('The target is derived only after all respondent boundaries have been checked.', 'تعداد هدف فقط پس از بررسی مرز همهٔ اهداف بر حسب پاسخ‌دهنده تعیین می‌شود.')}</p>
-      <Assumptions fa={fa} prefix="inv" derived draft={p.recruitment} missing={[]} onChange={recruitment => update({ recruitment })} />
+      <Assumptions fa={fa} prefix="inv" derived draft={p.recruitment}
+        missing={reviewed ? keysFor('recruitment').filter(k => !p.recruitment.entries[k]!.text.trim()) : []} onChange={recruitment => update({ recruitment })} />
       {text('recruitmentSource', source, p.recruitmentSource, recruitmentSource => update({ recruitmentSource }))}</>}
   </>;
 }

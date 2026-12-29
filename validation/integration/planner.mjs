@@ -57,6 +57,9 @@ export async function checkPlanner(page, ui, fits) {
   await stage.locator('[data-discover="1"]').click();
   await select('choice-0', 'srs-fpc');
   await id('plan-population').fill(`${marker} <A & B>`);
+  await id('sz-quick').click();
+  await id('sz-planner').click();
+  assert.equal(await id('plan-population').inputValue(), `${marker} <A & B>`);
   await id('plan-topic-0').fill(`${marker} topic`);
   await id('plan-confirm-0').check();
   await next(4);
@@ -83,9 +86,29 @@ export async function checkPlanner(page, ui, fits) {
   assert.equal(await stage.locator('[data-review]').getAttribute('data-review'), 'READY_FOR_EXPERIMENT', await stage.innerText());
   const project = await get(id('plan-save'), 'project.json');
   assert.deepEqual(Object.keys(JSON.parse(project)).sort(), ['format', 'plan', 'version']);
+  await step(2);
+  await select('decision', 'detectable');
+  await id('mde-n').fill('431');
+  await id('mde-alpha').fill('۰٫۰۵');
+  await id('mde-power').fill('۰٫۸');
+  await ui.locator('form:visible button[type=submit]').click();
+  await ui.locator('[data-mde="SOLVED"]').waitFor();
+  await ui.locator('[data-mde] > button').click();
+  assert.equal(await id('plan-decision').inputValue(), 'available');
+  assert.deepEqual(await get(id('plan-save'), 'project.json'), project);
+  await step(8);
+  await id('obj-0-available').fill('1001');
+  await step(11);
+  await stage.locator('[data-issue="invalid"]').click();
+  await id('obj-0-population').waitFor({ state: 'visible' });
+  await page.waitForFunction(() => document.activeElement.id === 'obj-0-population');
+  await id('obj-0-available').fill('۲۷۸');
+  await step(11);
   await next(12);
+  assert.match(await stage.locator('.sz-notice').innerText(), /اعتبارسنجی علمی.*نه برای تعیین نهایی حجم نمونه/);
   await id('plan-run').click();
   await ui.locator('[data-screen="14"]').waitFor();
+  assert.match(await stage.innerText(), /اعتبارسنجی علمی.*نه برای تعیین نهایی حجم نمونه/);
   assert.deepEqual(await stage.locator('[data-boundary]').allInnerTexts(), ['278', '363']);
   assert.equal(await stage.locator('[data-assessment]').getAttribute('data-assessment'), 'PASS');
   await fits();
@@ -165,6 +188,53 @@ export async function checkPlanner(page, ui, fits) {
   assert.equal(await id('obj-0-margin').inputValue(), '0.05');
   page.once('dialog', d => d.accept());
   await ui.getByRole('button', { name: 'New plan', exact: true }).click();
+  await step(2);
+  await select('stage', 'existing');
+  await select('decision', 'available');
+  await id('plan-evidence-none').check();
+  await step(3);
+  await select('goal-0', '4');
+  await select('choice-0', 'pearson-r');
+  const beforePrecision = await get(id('plan-save'), 'project.json');
+  const launch = stage.getByRole('button', { name: /separate precision tool/ });
+  await launch.click();
+  await id('precision-rho').fill('.3');
+  await id('precision-confidence').fill('.95');
+  await id('precision-width').fill('.2');
+  await ui.locator('form:visible button[type=submit]').click();
+  assert.equal(await ui.locator('[data-precision-count]').innerText(), '320');
+  await id('precision-confidence').fill('');
+  assert.equal(await ui.locator('[data-precision-count]').count(), 0);
+  await ui.locator('form:visible button[type=submit]').click();
+  assert.match(await id('precision-confidence-help').innerText(), /Enter the two-sided confidence level/);
+  assert.equal(await ui.locator('[data-precision] [role=status]').innerText(), 'Check the marked fields.');
+  assert.equal(await ui.locator('[data-precision-count]').count(), 0);
+  await ui.locator('form:visible button[type=button]').click();
+  await ui.locator('[data-precision] > button, #precision-result ~ button').click();
+  await page.waitForFunction(() => document.activeElement.textContent.includes('separate precision tool') && document.activeElement.tagName === 'BUTTON');
+  assert.deepEqual(await get(id('plan-save'), 'project.json'), beforePrecision);
+  await select('goal-0', '15');
+  await select('goal-1', '1');
+  await select('choice-1', 'mean-z');
+  await step(5);
+  await select('sharing', 'shared');
+  await step(8);
+  for (const i of [0, 1]) {
+    await stage.locator(`[data-example="${i}"]`).click();
+    await id(`obj-${i}-available`).fill(String(100 + i));
+  }
+  for (const [code, target] of [['externalEvidence', 'plan-evidence-paper'], ['externalSource', 'plan-ref-0'],
+    ['power', 'plan-independentEffect'], ['sharedCount', 'obj-1-available']]) {
+    await step(11);
+    await stage.locator(`[data-issue="${code}"]`).click();
+    await page.waitForFunction(key => document.activeElement.id === key, target);
+  }
+  await id('obj-1-available').fill('100');
+  await step(11);
+  assert.equal(await stage.locator('[data-issue="sharedCount"]').count(), 0);
+  console.log('PASS planner: Pearson tool preserves project, external evidence and shared-count corrections focus the right controls');
+  page.once('dialog', d => d.accept());
+  await ui.getByRole('button', { name: 'New plan', exact: true }).click();
   await step(3);
   await select('goal-0', '9');
   await select('choice-0', 'combined');
@@ -182,6 +252,7 @@ export async function checkPlanner(page, ui, fits) {
   assert.equal(await stage.locator('[data-report], [data-boundary]').count(), 0);
   await language('fa');
   await step(1);
+  console.log('PASS detectable-effect round-trip: project bytes unchanged, previous decision retained; conflicting count focuses population');
   console.log('PASS planner: 16 steps, discovery, derived invitations, JSON round-trip, rejected and matching replay, scenario, stale results, CASE-028 stop');
   console.log('PASS browser DOCX: proposal / methods / verification in fa and en; checked run values, privacy default, text opt-in, hashes in appendix');
 }

@@ -21,7 +21,7 @@ export function StepNavigation({ fa, steps, step, issues, visited, hasRun, go }:
   const [expanded, setExpanded] = useState(() => groups.findIndex(g => step <= g.last));
   const [open, setOpen] = useState(false);
   const title = t('Study steps', 'مراحل مطالعه');
-  const needsReview = (n: number) => (visited.has(n) || visited.has(11)) && issues.some(item => item.step === n);
+  const needsReview = (n: number) => (visited.has(11) || (n !== step && visited.has(n))) && issues.some(item => item.step === n);
   const review = t('Review', 'بازبینی');
   return <nav className="sz-nav" aria-label={title}>
     <button className="sz-menu" aria-expanded={open} aria-controls="sz-groups" onClick={() => setOpen(!open)}>
